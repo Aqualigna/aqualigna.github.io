@@ -3,10 +3,10 @@
 # -----------------------------------------------------------------------------
 
 title: blank # the website title (if blank, full name will be used instead)
-first_name: 名
+first_name: Senhan
 middle_name:
-last_name: 姓
-email: 待续 to be continued
+last_name: Yao
+email:
 #TODO: description
 description: > # the ">" symbol means to ignore newlines until "footer_text:"
   A simple, whitespace theme for academics. Based on [*folio](https://github.com/bogoli/-folio) design.
@@ -104,8 +104,9 @@ discord_id: # your discord id (18-digit unique numerical identifier)
 zotero_username: # your zotero username
 wechat_qr: # filename of your wechat qr-code saved as an image (e.g., wechat-qr.png if saved to assets/img/wechat-qr.png)
 
-contact_note: >
-  最好的联系方式是邮件. The best way to contact me is email.
+contact_note: >-
+  欢迎通过我公开论文中列出的邮箱与我联系。<br>
+  You can reach me at the email address listed in my publications.
 
 # -----------------------------------------------------------------------------
 # Analytics and search engine verification

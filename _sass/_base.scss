@@ -726,18 +726,18 @@ footer.sticky-bottom {
         height: 2rem;
         margin-bottom: 0.5rem;
 
-        abbr {
+        .badge {
           display: inline-block;
-          background-color: var(--global-theme-color);
+          background-color: var(--publication-venue-color, var(--global-theme-color));
           padding-left: 1rem;
           padding-right: 1rem;
+        }
 
-          a {
-            color: white;
+        a.badge {
+          color: white;
 
-            &:hover {
-              text-decoration: none;
-            }
+          &:hover {
+            text-decoration: none;
           }
         }
 

@@ -1,0 +1,15 @@
+---
+layout: page
+---
+{% assign notes = site.seminars | where_exp: 'note', 'note.url contains page.permalink' | sort: 'importance' %}
+{% if notes.size > 0 %}
+  <div class="learning">
+    <div class="grid">
+      {% for project in notes %}
+        {% include learning.liquid %}
+      {% endfor %}
+    </div>
+  </div>
+{% else %}
+  <p>讲义待更新。 Notes will be added here.</p>
+{% endif %}

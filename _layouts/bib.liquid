@@ -271,6 +271,22 @@
       {% endif %}
     {% endif %}
 
+    {% assign selected_citations = site.data.publication_citations[entry.key] %}
+    {% if selected_citations and selected_citations.size > 0 %}
+      <div class="publication-citations mt-2">
+        <strong>Selected Citations</strong>
+        <ul class="mb-2 pl-3">
+          {% for citation in selected_citations %}
+            <li class="mb-1">
+              {{ citation.authors | escape }}.
+              <a href="{{ citation.url | escape }}">{{ citation.title | escape }}</a>.
+              {{ citation.note | escape }}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
     {% if entry.abstract %}
       <!-- Hidden abstract block -->
       <div class="abstract hidden">

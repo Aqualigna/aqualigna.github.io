@@ -1,6 +1,12 @@
 "AJP":
-  url: https://aapt.scitation.org/journal/ajp
+  url: https://pubs.aip.org/aapt/ajp
   color: "#00369f"
 
 "PhysRev":
-  url: https://journals.aps.org/
+  url: https://journals.aps.org/pr/
+
+"Ann. Phys.":
+  url: https://onlinelibrary.wiley.com/journal/15213889
+
+"arXiv":
+  url: https://arxiv.org/

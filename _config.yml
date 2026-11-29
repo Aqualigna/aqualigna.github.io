@@ -179,6 +179,9 @@ collections:
   learning:
     output: true
     permalink: /learning/:path/
+  seminars:
+    output: true
+    permalink: /seminars/:path/
 
 announcements:
   enabled: true

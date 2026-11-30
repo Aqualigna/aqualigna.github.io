@@ -1,4 +1,1 @@
-{% if include.paper_key == 'yao2026sixrecords' %}
-  {% assign game_lang = site.active_lang | default: page.lang | default: site.lang | default: 'en' | downcase | slice: 0, 2 %}
-  <a class="btn btn-sm z-depth-0" href="{{ '/games/six-slot-console/' | relative_url }}"><span aria-hidden="true">🎮</span> {% if game_lang == 'zh' %}开始游戏{% else %}Play Game{% endif %}</a>
-{% endif %}
+{% include publication-game.liquid paper_key=include.paper_key %}

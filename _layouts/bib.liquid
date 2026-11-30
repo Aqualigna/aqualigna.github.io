@@ -177,7 +177,7 @@
       {% if entry.html %}
         <a href="{{ entry.html }}" class="btn btn-sm z-depth-0" role="button">HTML</a>
       {% endif %}
-      {% include six-slot-play-game.liquid paper_key=entry.key %}
+      {% include publication-game.liquid paper_key=entry.key %}
       {% if entry.pdf %}
         {% if entry.pdf contains '://' %}
           <a href="{{ entry.pdf }}" class="btn btn-sm z-depth-0" role="button">PDF</a>

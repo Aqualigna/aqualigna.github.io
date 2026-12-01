@@ -288,7 +288,28 @@
         <ul class="mb-2 pl-3">
           {% for citation in selected_citations %}
             <li class="mb-1">
-              {{ citation.authors | escape }}. <a href="{{ citation.url | escape }}">{{ citation.title | escape }}</a>.
+              {% if citation.authors.first.name %}
+                {%- for author in citation.authors -%}
+                  {%- unless forloop.first -%}
+                    {%- if forloop.last and forloop.length == 2 -%}
+                      {{ ' and ' }}
+                    {%- elsif forloop.last -%}
+                      {{ ', and ' }}
+                    {%- else -%}
+                      {{ ', ' }}
+                    {%- endif -%}
+                  {%- endunless -%}
+                  {%- if author.url -%}
+                    <a href="{{ author.url | escape }}">{{ author.name | escape }}</a>
+                  {%- else -%}
+                    {{ author.name | escape }}
+                  {%- endif -%}
+                {%- endfor %}
+                ({{ citation.year | escape }}).
+              {% else %}
+                {{ citation.authors | escape }}.
+              {% endif %}
+              <a href="{{ citation.url | escape }}">{{ citation.title | escape }}</a>.
               {{ citation.note | escape }}
             </li>
           {% endfor %}

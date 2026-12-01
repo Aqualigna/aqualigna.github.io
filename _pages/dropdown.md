@@ -13,4 +13,7 @@ children:
   - title: divider
   - title: 博客 Blog
     permalink: /blog/
+  - title: divider
+  - title: 游戏 Game
+    permalink: /games/
 ---

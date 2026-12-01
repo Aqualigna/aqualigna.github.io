@@ -144,11 +144,21 @@ layout: default
 
   <div class="game-grid">
     {% for game in page.games %}
-      {% assign game_url = site.data.publication_games[game.publication] %}
-      <article class="game-card" aria-labelledby="{{ game.publication }}-title">
+      {% assign game_id = game.id | default: game.publication %}
+      {% if game.path %}
+        {% assign game_url = game.path %}
+      {% else %}
+        {% assign game_url = site.data.publication_games[game.publication] %}
+      {% endif %}
+      {% if game.paper_url %}
+        {% assign paper_url = game.paper_url %}
+      {% else %}
+        {% assign paper_url = '/publications/' | relative_url | append: '#' | append: game.publication %}
+      {% endif %}
+      <article class="game-card" aria-labelledby="{{ game_id | escape }}-title">
         <img class="game-cover" src="{{ game.cover | relative_url }}" alt="" width="840" height="440">
         <div class="game-card-copy">
-          <h2 class="game-title" id="{{ game.publication }}-title" lang="zh-Hans">{{ game.title | escape }}</h2>
+          <h2 class="game-title" id="{{ game_id | escape }}-title" lang="zh-Hans">{{ game.title | escape }}</h2>
           <p class="game-english-name" lang="en">{{ game.name_en | escape }}</p>
           <p class="game-description" lang="zh-Hans">{{ game.description | escape }}</p>
           <div class="game-actions">
@@ -157,7 +167,7 @@ layout: default
             </a>
             <a
               class="game-paper"
-              href="{{ '/publications/' | relative_url }}#{{ game.publication }}"
+              href="{{ paper_url | escape }}"
               aria-label="{{ game.title | escape }}的相关论文"
               lang="zh-Hans"
               >相关论文</a

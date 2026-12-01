@@ -1,0 +1,1864 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>苍穹浩瀚 · 双席对抗</title>
+    <style>
+      :root {
+        --ink: #20211f;
+        --paper: #ece7d9;
+        --red: #c43420;
+        --muted: #78776f;
+        --line: #b8b3a7;
+        --mono: ui-monospace, Consolas, monospace;
+        color: var(--ink);
+        background: #e2ddcf;
+        font-family: Arial, "Microsoft YaHei", sans-serif;
+        font-synthesis: none;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 22px clamp(12px, 3.8vw, 60px) 20px;
+      }
+      button,
+      select,
+      input {
+        font: inherit;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button {
+        color: inherit;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      input:focus-visible,
+      summary:focus-visible {
+        outline: 3px solid #df693b;
+        outline-offset: 3px;
+      }
+      button:disabled {
+        cursor: default;
+      }
+      header,
+      .row,
+      .seathead,
+      .read,
+      .controlFoot,
+      .mission,
+      footer,
+      .modfoot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        border-top: 7px solid var(--ink);
+        padding: 14px 0 20px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .mark {
+        height: 41px;
+        width: 39px;
+        background: linear-gradient(123deg, transparent 31%, var(--red) 32% 54%, transparent 55%),
+          linear-gradient(123deg, transparent 55%, var(--ink) 56% 78%, transparent 79%);
+      }
+      h1 {
+        font-size: clamp(26px, 3.1vw, 43px);
+        line-height: 1;
+        margin: 0;
+        letter-spacing: -0.055em;
+      }
+      .en,
+      .code,
+      .tag,
+      output {
+        font-family: var(--mono);
+        font-variant-numeric: tabular-nums;
+      }
+      .en {
+        font-size: 10px;
+        letter-spacing: 0.15em;
+        display: block;
+        margin-top: 6px;
+      }
+      .bare {
+        border: 1px solid var(--line);
+        background: none;
+        padding: 8px 12px;
+        font-size: 13px;
+      }
+      .mission {
+        padding: 10px 0;
+        border-top: 1px solid var(--ink);
+        font-size: 13px;
+      }
+      .mission strong {
+        display: inline-block;
+        margin-right: 8px;
+      }
+      .seats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border: 1px solid var(--ink);
+      }
+      .seat {
+        min-width: 0;
+        background: var(--paper);
+        padding: clamp(16px, 2.4vw, 32px);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+      .pilot {
+        background: var(--ink);
+        color: var(--paper);
+      }
+      .seathead {
+        align-items: flex-start;
+      }
+      .letter {
+        font:
+          900 clamp(48px, 5.8vw, 80px) / 0.78 Arial,
+          sans-serif;
+        letter-spacing: -0.08em;
+      }
+      .who {
+        flex: 1;
+      }
+      .who h2 {
+        font-size: clamp(18px, 2vw, 26px);
+        margin: -2px 0 0;
+      }
+      .who .en {
+        opacity: 0.67;
+      }
+      .tag {
+        font-size: 11px;
+        border: 1px solid currentColor;
+        padding: 4px 6px;
+        white-space: nowrap;
+      }
+      .active .tag {
+        background: var(--red);
+        color: white;
+        border-color: var(--red);
+      }
+      .active:before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: var(--red);
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: clamp(175px, 20vw, 265px);
+        margin: 14px 0 9px;
+      }
+      .read {
+        align-items: flex-end;
+        border-top: 1px solid #aaa49a80;
+        padding: 13px 0 5px;
+      }
+      .read label {
+        font-size: 13px;
+        font-weight: bold;
+      }
+      .read output {
+        font-size: clamp(26px, 3vw, 45px);
+        line-height: 1;
+      }
+      .hint {
+        font: 12px/1.5 var(--mono);
+        min-height: 20px;
+        margin: 6px 0 12px;
+        opacity: 0.85;
+      }
+      input[type="range"] {
+        width: 100%;
+        margin: 9px 0 15px;
+        accent-color: var(--red);
+        cursor: pointer;
+      }
+      input:disabled {
+        cursor: default;
+      }
+      .controlFoot {
+        margin-top: auto;
+        flex-wrap: wrap;
+      }
+      .num {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 12px;
+      }
+      .num input {
+        color: inherit;
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid #999;
+        font: 15px var(--mono);
+        width: 86px;
+        padding: 5px;
+      }
+      .pilot input:disabled {
+        color: #c1beb3;
+      }
+      .go {
+        padding: 10px 17px;
+        border: 0;
+        background: var(--red);
+        color: white;
+        font-weight: bold;
+      }
+      .go:disabled {
+        background: transparent;
+        color: inherit;
+        opacity: 0.48;
+        border: 1px solid #9c978b;
+        padding: 9px 16px;
+      }
+      .rail {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
+        border-bottom: 1px solid var(--ink);
+        padding: 14px 0;
+        align-items: center;
+      }
+      .rail strong {
+        font-size: 15px;
+      }
+      .rail small {
+        display: block;
+        font: 12px/1.5 var(--mono);
+        margin-top: 4px;
+      }
+      footer {
+        margin-top: 12px;
+        font: 12px var(--mono);
+        color: #4c4b45;
+        flex-wrap: wrap;
+      }
+      .badge {
+        color: var(--red);
+        font-weight: 700;
+      }
+      .trail {
+        margin-top: 13px;
+        font-size: 13px;
+      }
+      summary {
+        cursor: pointer;
+        width: fit-content;
+      }
+      table {
+        border-collapse: collapse;
+        font: 12px var(--mono);
+        margin: 8px 0;
+      }
+      td,
+      th {
+        padding: 4px 9px;
+        text-align: right;
+        border-bottom: 1px solid #c4bfb3;
+      }
+      dialog {
+        background: var(--paper);
+        color: var(--ink);
+        border: 1px solid var(--ink);
+        border-top: 6px solid var(--red);
+        width: min(430px, 93vw);
+        padding: 24px;
+        box-shadow: 0 20px 80px #0003;
+      }
+      dialog::backdrop {
+        background: #151610aa;
+      }
+      dialog h2 {
+        margin: 0 0 17px;
+      }
+      dialog p {
+        line-height: 1.65;
+        font-size: 14px;
+      }
+      dialog label {
+        display: block;
+        font-size: 13px;
+        margin: 12px 0;
+      }
+      dialog select,
+      dialog input {
+        width: 100%;
+        margin-top: 4px;
+        padding: 8px;
+        border: 1px solid var(--line);
+        background: #faf7ee;
+        color: var(--ink);
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .modfoot {
+        margin-top: 20px;
+      }
+      dialog a {
+        color: #86311f;
+      }
+      button:hover:enabled {
+        filter: brightness(0.91);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 700px) {
+        main {
+          padding: 10px 8px;
+        }
+        .seat {
+          padding: 13px 9px;
+        }
+        header {
+          padding: 10px 0;
+        }
+        .mark {
+          width: 24px;
+          height: 28px;
+        }
+        .brand {
+          gap: 5px;
+        }
+        .seathead {
+          gap: 6px;
+          flex-wrap: wrap;
+        }
+        .who h2 {
+          font-size: 17px;
+        }
+        .letter {
+          font-size: 37px;
+        }
+        .who .en {
+          font-size: 8px;
+          letter-spacing: 0.05em;
+        }
+        .tag {
+          font-size: 10px;
+        }
+        .seathead .tag {
+          width: 100%;
+          border: 0;
+          padding: 1px 3px;
+        }
+        .seathead {
+          min-height: 58px;
+        }
+        .controlFoot {
+          gap: 8px;
+        }
+        .go {
+          width: 100%;
+        }
+        .modfoot .go {
+          width: auto;
+        }
+        .controlFoot .num {
+          width: 100%;
+        }
+        .num input {
+          width: 72px;
+        }
+        .bare {
+          padding: 6px 8px;
+        }
+        .mission {
+          font-size: 11px;
+          gap: 4px;
+        }
+        .read {
+          align-items: start;
+          flex-direction: column;
+          gap: 5px;
+        }
+        .hint {
+          min-height: 38px;
+        }
+        .rail strong {
+          font-size: 13px;
+        }
+        .rail small {
+          font-size: 10px;
+        }
+        canvas {
+          height: 170px;
+        }
+        .row {
+          gap: 4px;
+        }
+        footer {
+          font-size: 11px;
+        }
+        .en {
+          font-size: 8px;
+        }
+      }
+      /* One uninterrupted playing field, split at the shared number line. */
+      .arena {
+        border: 1px solid var(--ink);
+        background: linear-gradient(90deg, var(--ink) 50%, var(--paper) 50%);
+      }
+      .seatheads,
+      .consoles,
+      .touchzones {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .seatheads .seathead {
+        position: relative;
+        padding: 17px clamp(12px, 2vw, 26px) 8px;
+        align-items: center;
+        min-width: 0;
+      }
+      .letter {
+        font-size: clamp(37px, 4vw, 58px);
+      }
+      .plot {
+        position: relative;
+      }
+      #axis {
+        display: block;
+        width: 100%;
+        height: clamp(310px, 49vh, 510px);
+        margin: 0;
+      }
+      .touchzones {
+        position: absolute;
+        inset: 0;
+      }
+      .touchzones > div[aria-disabled="false"] {
+        touch-action: none;
+        cursor: ns-resize;
+      }
+      .touchzones > div:focus-visible {
+        outline: 2px dashed var(--red);
+        outline-offset: -4px;
+      }
+      .console {
+        padding: 7px clamp(12px, 2vw, 26px) 15px;
+        min-width: 0;
+      }
+      .read {
+        justify-content: flex-start;
+        align-items: center;
+        gap: 12px;
+      }
+      .read input {
+        border: none;
+        border-bottom: 1px solid #9998;
+        border-radius: 0;
+        background: transparent;
+        color: inherit;
+        min-width: 0;
+        width: 8ch;
+        font: clamp(17px, 2vw, 25px) var(--mono);
+        padding: 0;
+      }
+      .read input:disabled {
+        opacity: 0.85;
+      }
+      .controlFoot .hint {
+        margin: 3px 0;
+        min-height: 0;
+      }
+      .active:before {
+        height: 3px;
+      }
+      .rail {
+        grid-template-columns: 1fr auto;
+      }
+      @media (max-width: 700px) {
+        .seatheads .seathead {
+          padding: 11px 8px;
+        }
+        .seathead .tag {
+          width: auto;
+          background: transparent;
+          color: inherit;
+          padding: 0;
+        }
+        .seathead.active .tag {
+          color: #d44730;
+        }
+        .seatheads .who {
+          flex-basis: 55%;
+        }
+        .seatheads .tag {
+          font-size: 10px;
+        }
+        .read {
+          flex-direction: row;
+          gap: 5px;
+        }
+        .console {
+          padding: 4px 8px 10px;
+        }
+        .controlFoot {
+          align-items: stretch;
+        }
+        .controlFoot .hint {
+          font-size: 10px;
+          min-height: 23px;
+        }
+        .read label {
+          font-size: 11px;
+        }
+        .read input {
+          width: 7ch;
+        }
+        .plot #axis {
+          height: clamp(284px, 43svh, 400px);
+        }
+      }
+      html,
+      body {
+        background: var(--ink);
+        margin: 0;
+      }
+      main {
+        max-width: 1600px;
+        margin: auto;
+        padding: 0;
+        background: var(--paper);
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+      }
+      .arena {
+        border: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+      .topbar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        min-height: 52px;
+        border-bottom: 1px solid #8885;
+      }
+      .topname,
+      .actions,
+      .menuhead,
+      .tabs {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .topname {
+        padding-left: clamp(10px, 2vw, 30px);
+        color: var(--paper);
+      }
+      .topname h1 {
+        font-size: clamp(16px, 2vw, 25px);
+        letter-spacing: -0.03em;
+      }
+      .mark {
+        width: 18px;
+        height: 23px;
+        background: var(--red);
+        clip-path: polygon(65% 0, 100% 0, 35% 100%, 0 100%);
+      }
+      .actions {
+        padding-right: clamp(8px, 2vw, 30px);
+        justify-content: flex-end;
+        color: var(--ink);
+      }
+      #round {
+        font: 12px var(--mono);
+        white-space: nowrap;
+      }
+      .bare {
+        font-size: 13px;
+      }
+      .plot {
+        flex: 1;
+        min-height: 245px;
+      }
+      #axis,
+      .plot #axis {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .rail {
+        margin: 0;
+        padding: 8px clamp(12px, 2vw, 30px);
+        background: var(--ink);
+        color: var(--paper);
+        border: 0;
+        min-height: 39px;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+      }
+      .rail small {
+        text-align: right;
+        margin: 0;
+        color: #cecabd;
+      }
+      .rail strong {
+        font-size: 14px;
+      }
+      .menuhead {
+        justify-content: space-between;
+      }
+      .menuhead h2 {
+        margin: 0;
+      }
+      .tabs {
+        margin: 14px 0;
+        gap: 4px;
+        border-bottom: 1px solid var(--line);
+      }
+      .tabs button {
+        border: 0;
+        background: transparent;
+        padding: 9px;
+        color: var(--muted);
+      }
+      .tabs button[aria-pressed="true"] {
+        color: var(--ink);
+        box-shadow: inset 0 -3px var(--red);
+      }
+      dialog {
+        max-height: 84svh;
+        overflow: auto;
+      }
+      #proofNote,
+      #summary {
+        font-size: 13px;
+      }
+      #resign {
+        margin-top: 15px;
+      }
+      #records {
+        overflow: auto;
+      }
+      #records table {
+        width: 100%;
+        font-size: 11px;
+      }
+      #records th,
+      #records td {
+        padding: 4px;
+      }
+      #records caption {
+        text-align: left;
+        margin: 8px 0;
+      }
+      .seatheads .seathead {
+        min-height: 60px;
+      }
+      .go {
+        min-width: 95px;
+      }
+      html[lang="en"] .who h2 {
+        letter-spacing: -0.035em;
+      }
+      button#bGo:disabled {
+        white-space: normal;
+      }
+      .console .hint {
+        max-width: 100%;
+      }
+      @media (max-width: 700px) {
+        .topbar {
+          min-height: 44px;
+        }
+        .topname,
+        .actions {
+          gap: 5px;
+        }
+        .actions .bare {
+          font-size: 12px;
+          padding: 6px;
+        }
+        #round {
+          font-size: 10px;
+        }
+        .seatheads .seathead {
+          min-height: 70px;
+          align-content: center;
+        }
+        .rail {
+          display: block;
+          padding: 7px 10px;
+        }
+        .rail small {
+          display: block;
+          text-align: left;
+          margin-top: 2px;
+        }
+        .topname .mark {
+          width: 12px;
+          height: 18px;
+        }
+        .controlFoot .hint {
+          min-height: 25px;
+        }
+        .seathead .who h2 {
+          font-size: 16px;
+        }
+        .who {
+          min-width: 0;
+        }
+        .menuhead h2 {
+          font-size: 21px;
+        }
+      }
+      .gainrow {
+        display: flex;
+        gap: 9px;
+        max-width: 380px;
+      }
+      .gainrow label {
+        flex: 1;
+        min-width: 0;
+        margin: 5px 0;
+        font: 13px var(--mono);
+      }
+      .gainrow input {
+        margin-top: 4px;
+        width: 100%;
+        color: inherit;
+        font: inherit;
+        padding: 5px 3px;
+        background: transparent;
+        border: 1px solid #939184;
+      }
+      .gainrow input:invalid {
+        outline: 1px solid var(--red);
+      }
+      #tuner {
+        padding-top: 6px;
+        font-size: 13px;
+      }
+      #gainTiming {
+        display: block;
+        opacity: 0.8;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="arena">
+        <div class="topbar">
+          <div class="topname">
+            <i class="mark"></i>
+            <h1 data-i="title"></h1>
+          </div>
+          <div class="actions">
+            <span id="round"></span><button id="language" class="bare"></button><button id="menuOpen" class="bare" data-i="menu"></button>
+          </div>
+        </div>
+        <div class="seatheads">
+          <section class="seathead pilot" id="pilot">
+            <b class="letter">A</b>
+            <div class="who"><h2 data-i="pilot"></h2></div>
+            <span class="tag" id="aTag"></span>
+          </section>
+          <section class="seathead" id="field">
+            <b class="letter">B</b>
+            <div class="who"><h2 data-i="field"></h2></div>
+            <span class="tag" id="bTag"></span>
+          </section>
+        </div>
+        <div class="plot">
+          <canvas id="axis" role="img" data-aria="axisDesc"></canvas>
+          <div class="touchzones">
+            <div id="leftZone" role="slider" aria-orientation="vertical" data-aria="leftDesc" tabindex="-1"></div>
+            <div id="rightZone" role="slider" aria-orientation="vertical" data-aria="rightDesc" tabindex="-1"></div>
+          </div>
+        </div>
+        <div class="consoles">
+          <section class="console pilot">
+            <div class="read"><label for="aNumber" data-i="thrust"></label><input type="number" step="any" id="aNumber" /></div>
+            <div class="controlFoot"><span class="hint" id="aHint"></span><button id="aGo" class="go">锁定推力</button></div>
+            <details id="tuner" hidden>
+              <summary data-i="tune"></summary>
+              <div id="liveGains" class="gainrow"></div>
+              <small id="gainTiming" aria-live="polite"></small>
+            </details>
+          </section>
+          <section class="console">
+            <div class="read"><label for="bNumber" data-i="force"></label><input type="number" step="any" id="bNumber" /></div>
+            <div class="controlFoot"><span class="hint" id="bHint"></span><button id="bGo" class="go">施加引力</button></div>
+          </section>
+        </div>
+      </div>
+      <div class="rail" aria-live="polite"><strong id="status"></strong><small id="sub"></small></div>
+    </main>
+    <dialog id="menu">
+      <div class="menuhead">
+        <h2 data-i="menu"></h2>
+        <button id="closeMenu" class="bare" data-i="close"></button>
+      </div>
+      <nav class="tabs">
+        <button type="button" data-pane="setup" data-i="new"></button><button type="button" data-pane="help" data-i="rules"></button
+        ><button type="button" data-pane="journal" data-i="journal"></button>
+      </nav>
+      <section id="setup">
+        <form id="settings">
+          <label
+            ><span data-i="pilotChoice"></span
+            ><select id="mode">
+              <option value="yao" data-i="yao"></option>
+              <option value="xg" data-i="xg"></option>
+              <option value="manual" data-i="manual"></option>
+              <option value="p" data-i="p"></option>
+              <option value="pid" data-i="pid"></option>
+              <option value="zero" data-i="zero"></option></select
+          ></label>
+          <div id="setupGains" class="gainrow" hidden></div>
+          <label
+            ><span data-i="fieldChoice"></span
+            ><select id="opponent">
+              <option value="human" data-i="humanB"></option>
+              <option value="proof" data-i="proofB"></option></select
+          ></label>
+          <div class="pair">
+            <label><span data-i="slope"></span><input id="L" type="number" min="0" max="12" step="any" required /></label
+            ><label><span data-i="slack"></span><input id="C" type="number" min="0" max="8" step="any" required /></label>
+          </div>
+          <p id="proofNote" data-i="proofNote" hidden></p>
+          <div class="pair">
+            <label><span data-i="duration"></span><input id="turns" type="number" min="0" max="9007199254740991" step="1" required /></label
+            ><label><span data-i="boundary"></span><input id="escapeRadius" type="number" min="1" max="1000000000000" step="any" required /></label>
+          </div>
+          <button class="go" data-i="start"></button>
+        </form>
+        <div id="resign" hidden>
+          <button class="bare" id="resignA" data-i="resignA"></button> <button class="bare" id="resignB" data-i="resignB"></button>
+        </div>
+      </section>
+      <section id="help" hidden>
+        <p data-i="rule1"></p>
+        <p data-i="rule2"></p>
+        <p data-i="rule3"></p>
+        <p data-i="gainRule"></p>
+        <p data-i="rule4"></p>
+        <p data-i="rule5"></p>
+        <p>
+          <a href="https://ece.uwaterloo.ca/~llxie/pdf_files/XieGuo00.pdf#page=8" target="_blank" rel="noopener">Xie &amp; Guo (2000), §IV</a> ·
+          <a href="https://arxiv.org/abs/2611.33762" target="_blank" rel="noopener">Yao (2026)</a>
+        </p>
+      </section>
+      <section id="journal" hidden>
+        <p id="summary"></p>
+        <div id="records"></div>
+      </section>
+    </dialog>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id),
+        anchor = { from: 0, response: 0 };
+      const copy = {
+        title: ["苍穹浩瀚", "The Expanse"],
+        menu: ["对局菜单", "Menu"],
+        close: ["收起", "Close"],
+        new: ["新对局", "New match"],
+        rules: ["规则", "Rules"],
+        journal: ["航行记录", "Flight log"],
+        pilot: ["飞行控制席", "Flight control"],
+        field: ["神秘力场席", "Mystery field"],
+        thrust: ["推力 u", "Thrust u"],
+        force: ["引力 f(x)", "Field f(x)"],
+        axisDesc: [
+          "共享竖直实数轴。飞行器表示当前位置，菱形表示预计落点。",
+          "Shared vertical number line. The craft marks its position and the diamond marks the projected landing.",
+        ],
+        leftDesc: ["沿公共轴选择推力", "Select thrust on the common axis"],
+        rightDesc: ["沿公共轴选择落点", "Select landing on the common axis"],
+        pilotChoice: ["A 席 · 驾驶方式", "Seat A · Pilot"],
+        fieldChoice: ["B 席 · 神秘力场操作者", "Seat B · Mystery field operator"],
+        yao: ["姚控制器 · 六记录", "Yao · six records"],
+        xg: ["Xie–Guo · 全历史", "Xie–Guo · full history"],
+        manual: ["玩家 · 手动驾驶", "Human · manual flight"],
+        p: ["比例控制", "Proportional control"],
+        pid: ["离散 PID", "Discrete PID"],
+        zero: ["零推力", "Zero thrust"],
+        humanB: ["玩家 · 自选响应", "Human · choose response"],
+        proofB: ["电脑 · 谢–郭反例（2000）", "Computer · Xie–Guo adversary (2000)"],
+        slope: ["增长系数 L", "Growth bound L"],
+        slack: ["局部余量 C", "Local slack C"],
+        duration: ["航程（轮，0 为不限）", "Turns (0 = unlimited)"],
+        boundary: ["逃逸线半径 R", "Escape radius R"],
+        tune: ["实时调参", "Live gains"],
+        tuning: ["调整增益后锁定推力", "Tune gains, then lock thrust"],
+        now: ["本轮试算推力", "Trial thrust this turn"],
+        nextGain: ["本轮已锁定，新增益下轮生效", "Thrust locked. Edits apply next turn."],
+        gainRule: [
+          "采样周期为一轮，目标为 0。令 e = −x，离散 PID 采用 u = Kp·e + Ki·Σe + Kd·Δe，首轮差分为零。展开实时调参，可试算后锁定推力；收起后恢复自动驾驶。",
+          "With one turn per sample and target zero, e = −x. The discrete PID uses u = Kp·e + Ki·Σe + Kd·Δe. The first difference is zero. Open Live gains to preview and lock each thrust, or close it for automatic flight.",
+        ],
+        start: ["开始新对局", "Start match"],
+        resignA: ["A 席认输", "A concedes"],
+        resignB: ["B 席认输", "B concedes"],
+        proofNote: [
+          "原文构造使用普通 Lipschitz 函数，C=0。首轮从 ±1 中选择，无原点校准。",
+          "The proof uses ordinary Lipschitz functions with C=0. The opening response is +1 or −1, with no anchor at the origin.",
+        ],
+        rule1: [
+          "A 锁定推力，B 决定响应。左侧上下拖动选 u，右侧拖动选落点。红线是可达区间，菱形是所选落点。确认后 x′ = u + f(x)。也可以用方向键或输入数值。",
+          "A locks thrust, then B selects the field response. Drag vertically on the left for thrust or on the right for the landing. The red span shows possible landings, the diamond the selected one. The next state is x′ = u + f(x). Arrow keys and numeric entry also work.",
+        ],
+        rule2: [
+          "初始位置 +1，外部扰动为零。达到设定的 ±R 则 B 胜；限时航程结束仍在界内则 A 胜。双方均可交给电脑。展开菜单会暂停自动出招。",
+          "Start at +1 with zero external disturbance. B wins upon reaching or crossing the chosen ±R. A wins by holding until the turn limit. Either seat can be computer-controlled. Opening this menu pauses automatic moves.",
+        ],
+        rule3: [
+          "人类 B 模式预置 f(0)=0。不同位置的响应差不超过 L|x−y|+C，重访位置必须兑现旧值。姚控制器保留至多六条记录；Xie–Guo 中点律读取全历史。",
+          "Human B starts with f(0)=0. At distinct positions responses may differ by at most L|x−y|+C. Revisits must repeat the recorded response. Yao retains up to six records. The Xie–Guo midpoint law uses the full history.",
+        ],
+        rule4: [
+          "电脑 B 实现定理 2.1(ii) 的分支规则。首步优先取 +1，若落点离起点不足 1 则取 −1。此后若当前位置比旧航迹区间多探出 Δ，以旧边缘的响应为中心，试两个端点 ±LΔ。若正端点让下一落点到当前历史区间的距离至少为 LΔ 减去当前跨度的一半，就选正端点，否则选负端点。",
+          "Computer B follows Theorem 2.1(ii). Try +1 first; choose −1 if that landing is less than one unit from the start. At a new extreme extending the previous range by Δ, try the two responses displaced by ±LΔ from the old edge response. Take the plus branch if the next landing lies at distance at least LΔ minus half the current span from the current range; otherwise take minus.",
+        ],
+        rule5: [
+          "论文在 L ≥ 3/2 + √2 时证明无界；越过本局逃逸线仅代表赢得对局。低于临界值时仍可试玩同一选支规则，若回到旧区间内部则线性插值，重访旧点则复用记录。",
+          "The paper proves unboundedness for L ≥ 3/2 + √2. Crossing this game’s escape line is a finite win. Below the threshold the same branch rule is available; if the craft returns inside the old range, the game uses linear interpolation or reuses a recorded value on a revisit.",
+        ],
+        active: ["出招中", "Active"],
+        locked: ["已锁定", "Locked"],
+        waiting: ["等候 A", "Waiting"],
+        over: ["已结束", "Finished"],
+        lock: ["锁定推力", "Lock thrust"],
+        auto: ["自动驾驶", "Autopilot"],
+        apply: ["施加引力", "Apply field"],
+        confirm: ["确认响应", "Confirm"],
+        bot: ["电脑出招", "Computer move"],
+        landing: ["落点", "Landing"],
+        round: ["轮", "Turn"],
+        peak: ["峰值", "Peak"],
+        span: ["区间", "Range"],
+        plus: ["正端点", "Plus branch"],
+        minus: ["负端点", "Minus branch"],
+        repeat: ["复用旧值", "Recorded value"],
+        interpolate: ["区间内插值", "Interpolated"],
+        escaped: ["越过逃逸线", "Escape line crossed"],
+        held: ["守住边界", "Flight completed"],
+        aQuit: ["A 席认输", "A conceded"],
+        bQuit: ["B 席认输", "B conceded"],
+        won: ["获胜", "wins"],
+        aPlay: ["左侧拖动，锁定推力", "Drag left to set thrust"],
+        aBot: ["控制器选择推力", "Autopilot selecting thrust"],
+        bPlay: ["右侧拖动，选择落点", "Drag right to set landing"],
+        only: ["确认唯一响应", "Confirm the fixed response"],
+        width: ["下拍宽度", "Next width"],
+        escape: ["越界", "Escape"],
+        flight: ["位置", "Position"],
+        response: ["响应", "Response"],
+        empty: ["尚未完成第一轮。", "No completed turns yet."],
+        branch: ["B 的选择", "B move"],
+        again: ["再来一局", "Play again"],
+      };
+      let lang = "zh";
+      try {
+        if (localStorage.getItem("chart-language") === "en") lang = "en";
+      } catch {}
+      const tr = (k) => copy[k][lang === "en" ? 1 : 0];
+      let cfg = { mode: "yao", opponent: "human", L: 3.2, C: 1, turns: 36, limit: 100, kp: 1, ki: 0.1, kd: 0.2 },
+        state,
+        autoTimer,
+        flightFrame,
+        fromAnim,
+        animStart;
+      function translate() {
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+        document.title = tr("title");
+        document.querySelectorAll("[data-i]").forEach((el) => (el.textContent = tr(el.dataset.i)));
+        document.querySelectorAll("[data-aria]").forEach((el) => el.setAttribute("aria-label", tr(el.dataset.aria)));
+        $("language").textContent = lang === "zh" ? "EN" : "中文";
+        $("language").setAttribute("aria-label", lang === "zh" ? "Switch to English" : "切换为中文");
+      }
+      const fmt = (v) => (Math.abs(v) < 0.0005 ? "0" : Number(v.toFixed(3)).toString());
+      const sign = (v) => (v > 0 ? "+" + fmt(v) : fmt(v));
+      function bounds(x) {
+        let lo = -Infinity,
+          hi = Infinity;
+        if (cfg.opponent === "proof" && !state.history.length) return [-1, 1];
+        for (const r of cfg.opponent === "proof" ? state.history : [anchor, ...state.history]) {
+          if (x === r.from) return [r.response, r.response];
+          const radius = cfg.L * Math.abs(r.from - x) + cfg.C;
+          lo = Math.max(lo, r.response - radius);
+          hi = Math.min(hi, r.response + radius);
+        }
+        if (hi < lo) return [(lo + hi) / 2, (lo + hi) / 2];
+        return [lo, hi];
+      }
+      // Xie–Guo (2000), proof of Theorem 2.1(ii), (69), (74) and (78).
+      function proofMove(history, x, u, L) {
+        if (!history.length) {
+          const plus = Math.abs(u + 1 - x) >= 1;
+          return { f: plus ? 1 : -1, branch: plus ? "plus" : "minus" };
+        }
+        let left = history[0],
+          right = left;
+        for (const r of history) {
+          if (r.from < left.from) left = r;
+          if (r.from > right.from) right = r;
+          if (r.from === x) return { f: r.response, branch: "repeat" };
+        }
+        if (x > left.from && x < right.from) {
+          // Only needed outside the theorem's regime. Extend between adjacent samples.
+          let a = left,
+            b = right;
+          for (const r of history) {
+            if (r.from < x && r.from > a.from) a = r;
+            if (r.from > x && r.from < b.from) b = r;
+          }
+          return { f: a.response + ((b.response - a.response) * (x - a.from)) / (b.from - a.from), branch: "interpolate" };
+        }
+        const edge = x < left.from ? left : right,
+          delta = Math.abs(x - edge.from);
+        const spread = L * delta,
+          lo = Math.min(left.from, x),
+          hi = Math.max(right.from, x);
+        const plus = edge.response + spread,
+          landing = u + plus;
+        const distance = Math.max(0, lo - landing, landing - hi),
+          threshold = spread - (hi - lo) / 2;
+        const usePlus = distance >= threshold;
+        return { f: usePlus ? plus : edge.response - spread, branch: usePlus ? "plus" : "minus" };
+      }
+      function nearest(records, x) {
+        return records.reduce((a, b) =>
+          Math.abs(b.from - x) < Math.abs(a.from - x) || (Math.abs(b.from - x) === Math.abs(a.from - x) && b.from < a.from) ? b : a
+        );
+      }
+      function thrust() {
+        const s = state;
+        const error = -s.x;
+        if (cfg.mode === "p") return cfg.kp * error;
+        if (cfg.mode === "pid") {
+          const derivative = s.previousError === null ? 0 : error - s.previousError;
+          return cfg.kp * error + cfg.ki * (s.errorSum + error) + cfg.kd * derivative;
+        }
+        if (!s.history.length || cfg.mode === "zero" || cfg.mode === "manual") return 0;
+        const r = nearest(cfg.mode === "yao" ? s.cards : s.history, s.x);
+        return (s.min + s.max) / 2 - r.response;
+      }
+      function remember(r) {
+        const s = state,
+          c = s.cards,
+          at = c.findIndex((v) => v.from === r.from);
+        if (at < 0) c.push(r);
+        else c[at] = r;
+        c.sort((a, b) => a.from - b.from);
+        const span = 2 * Math.max(s.H, (s.max - s.min) / 6);
+        for (let i = 1; i < c.length - 1; ) {
+          if (c[i + 1].from - c[i - 1].from <= span) {
+            c.splice(i, 1);
+            i = Math.max(1, i - 1);
+          } else i++;
+        }
+      }
+      function start() {
+        clearTimeout(autoTimer);
+        cancelAnimationFrame(flightFrame);
+        $("tuner").open = false;
+        state = {
+          errorSum: 0,
+          previousError: null,
+          x: 1,
+          min: 1,
+          max: 1,
+          H: 0,
+          history: [],
+          cards: [],
+          phase: "A",
+          u: 0,
+          b: 0,
+          band: [0, 0],
+          winner: "",
+          peak: 1,
+        };
+        fromAnim = 1;
+        animStart = -Infinity;
+        setGainInputs("liveGains", cfg.mode, cfg);
+        begin();
+        if (cfg.limit <= Math.abs(state.x)) finish("B", "escaped");
+      }
+      function begin() {
+        const s = state;
+        s.phase = "A";
+        s.u = thrust();
+        s.band = bounds(s.x);
+        s.b = (s.band[0] + s.band[1]) / 2;
+        $("aNumber").value = s.u;
+        $("bNumber").value = s.b;
+        render();
+        schedule();
+      }
+      function lock() {
+        const s = state;
+        if (s.phase !== "A") return;
+        if (cfg.mode === "manual") {
+          if (!$("aNumber").value.trim() || !$("aNumber").reportValidity()) return;
+          s.u = $("aNumber").valueAsNumber;
+        }
+        if (tunable(cfg.mode) && $("tuner").open && !validGains("liveGains")) return;
+        if (cfg.mode === "pid") {
+          s.previousError = -s.x;
+          s.errorSum += s.previousError;
+        }
+        s.phase = "B";
+        s.branch = "";
+        if (cfg.opponent === "proof") {
+          const choice = proofMove(s.history, s.x, s.u, cfg.L);
+          s.b = choice.f;
+          s.branch = choice.branch;
+          $("bNumber").value = s.b;
+        }
+        render();
+        schedule();
+      }
+      function commit() {
+        const s = state;
+        if (s.phase !== "B") return;
+        const [lo, hi] = s.band;
+        if (lo !== hi && cfg.opponent !== "proof") {
+          if (!$("bNumber").value.trim() || !$("bNumber").reportValidity()) return;
+          s.b = $("bNumber").valueAsNumber;
+        }
+        const next = s.u + s.b,
+          r = { from: s.x, response: s.b, u: s.u, next, branch: s.branch };
+        s.history.push(r);
+        const min = Math.min(s.min, next),
+          max = Math.max(s.max, next);
+        s.H = Math.max(s.H, s.min - min, max - s.max);
+        s.min = min;
+        s.max = max;
+        s.peak = Math.max(s.peak, Math.abs(next));
+        remember(r);
+        fromAnim = s.x;
+        s.x = next;
+        animStart = performance.now();
+        if (Math.abs(next) >= cfg.limit) finish("B", "escaped");
+        else if (cfg.turns && s.history.length >= cfg.turns) finish("A", "held");
+        else begin();
+        animate();
+      }
+      function finish(w, why) {
+        clearTimeout(autoTimer);
+        state.winner = w;
+        state.reason = why;
+        state.phase = "end";
+        render();
+      }
+      function animate() {
+        cancelAnimationFrame(flightFrame);
+        draw();
+        if (performance.now() - animStart < 480) flightFrame = requestAnimationFrame(animate);
+      }
+      function render() {
+        const s = state,
+          A = s.phase === "A",
+          B = s.phase === "B",
+          end = s.phase === "end",
+          manual = A && cfg.mode === "manual",
+          bot = cfg.opponent === "proof",
+          human = B && !bot,
+          [lo, hi] = s.band;
+        $("status").textContent = end
+          ? s.winner + " " + tr("won") + " · " + tr(s.reason)
+          : A
+            ? "A / " + tr(manual ? "aPlay" : tunable(cfg.mode) && $("tuner").open ? "tuning" : "aBot")
+            : "B / " + tr(bot ? s.branch : lo === hi ? "only" : "bPlay");
+        const landing = s.u + s.b;
+        let detail = "x " + sign(s.x) + "　·　L " + cfg.L;
+        if (B) {
+          detail = tr("landing") + " " + sign(landing);
+          if (Math.abs(landing) >= cfg.limit) detail += "　·　" + tr("escape");
+          else if (!bot) {
+            const [a, b] = bounds(landing),
+              r = landing === s.x ? 0 : cfg.L * Math.abs(landing - s.x) + cfg.C;
+            detail += "　·　" + tr("width") + " " + fmt(Math.max(0, Math.min(b, s.b + r) - Math.max(a, s.b - r)));
+          }
+        }
+        $("sub").textContent = detail;
+        $("pilot").classList.toggle("active", A);
+        $("field").classList.toggle("active", B);
+        $("aTag").textContent = tr(A ? "active" : B ? "locked" : "over");
+        $("bTag").textContent = tr(B ? "active" : A ? "waiting" : "over");
+        const tuning = tunable(cfg.mode) && $("tuner").open;
+        $("tuner").hidden = !tunable(cfg.mode) || end;
+        $("gainTiming").textContent = B ? tr("nextGain") : tr("now") + " " + sign(s.u);
+        $("aNumber").disabled = !manual;
+        $("aGo").disabled = !(manual || (A && tuning));
+        $("bNumber").min = lo;
+        $("bNumber").max = hi;
+        $("bNumber").disabled = !human || lo === hi;
+        $("bGo").disabled = !human && !end;
+        $("aGo").textContent = tr(manual || (A && tuning) ? "lock" : A ? "auto" : B ? "locked" : "over");
+        $("bGo").textContent = tr(end ? "again" : bot ? "bot" : lo === hi ? "confirm" : "apply");
+        syncZone("leftZone", manual, -axisExtent(), axisExtent(), s.u);
+        syncZone("rightZone", human && lo !== hi, s.u + lo, s.u + hi, landing);
+        $("aHint").textContent = tr(cfg.mode) + (cfg.mode === "yao" ? "　" + s.cards.length + "/6" : "");
+        $("bHint").textContent = (bot ? "Xie–Guo 2000" : "") + "  [" + fmt(lo) + ", " + fmt(hi) + "]";
+        $("round").textContent = tr("round") + " " + (s.history.length + (end ? 0 : 1)) + "/" + (cfg.turns || "∞");
+        if ($("menu").open && !$("journal").hidden) log();
+        draw();
+      }
+      function log() {
+        const s = state,
+          rows = s.history.slice(-100);
+        $("summary").textContent = tr("peak") + " |x| " + fmt(s.peak) + "　·　L " + cfg.L + "　C " + cfg.C;
+        const cols = ["round", "flight", "thrust", "response", "landing", "branch"];
+        $("records").innerHTML = rows.length
+          ? "<table><tr>" +
+            cols.map((k) => "<th>" + tr(k) + "</th>").join("") +
+            "</tr>" +
+            rows
+              .map(
+                (r, i) =>
+                  "<tr><td>" +
+                  (s.history.length - rows.length + i + 1) +
+                  "</td>" +
+                  [r.from, r.u, r.response, r.next].map((v) => "<td>" + fmt(v) + "</td>").join("") +
+                  "<td>" +
+                  (r.branch ? tr(r.branch) : "—") +
+                  "</td></tr>"
+              )
+              .reverse()
+              .join("") +
+            "</table>"
+          : tr("empty");
+      }
+      const ink = "#20211f",
+        paper = "#ece7d9",
+        red = "#c43420";
+      function surface(id) {
+        const c = $(id),
+          w = c.clientWidth,
+          h = c.clientHeight,
+          k = Math.min(2, devicePixelRatio || 1);
+        if (c.width !== Math.round(w * k) || c.height !== Math.round(h * k)) {
+          c.width = Math.round(w * k);
+          c.height = Math.round(h * k);
+        }
+        const g = c.getContext("2d");
+        g.setTransform(k, 0, 0, k, 0, 0);
+        g.clearRect(0, 0, w, h);
+        return { g, w, h };
+      }
+      function line(g, pts, color, width = 1, dash = []) {
+        g.beginPath();
+        pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+        g.strokeStyle = color;
+        g.lineWidth = width;
+        g.setLineDash(dash);
+        g.stroke();
+        g.setLineDash([]);
+      }
+      function poly(g, pts, color) {
+        g.beginPath();
+        pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+        g.closePath();
+        g.fillStyle = color;
+        g.fill();
+      }
+      function dot(g, x, y, r, col) {
+        g.fillStyle = col;
+        g.beginPath();
+        g.arc(x, y, r, 0, 2 * Math.PI);
+        g.fill();
+      }
+      function label(g, t, x, y, c = paper, align = "left") {
+        g.font = "11px monospace";
+        g.fillStyle = c;
+        g.textAlign = align;
+        g.fillText(t, x, y);
+      }
+      // Wingspan is in CSS pixels; zooming the axis must not resize a stationary craft.
+      function satelliteScale(position, width, escapeRadius) {
+        const viewportMix = Math.max(0, Math.min(1, (width - 390) / 650));
+        const nearSpan = 58 + 34 * viewportMix;
+        const farSpan = 34 + 10 * viewportMix;
+        const depth = Math.min(32, Math.max(1, escapeRadius / 6));
+        const perspective = 1 / Math.hypot(1, position / depth);
+        return (farSpan + (nearSpan - farSpan) * perspective) / 68;
+      }
+      function craft(g, x, y, scale) {
+        g.save();
+        g.translate(x, y);
+        g.scale(scale, scale);
+        g.rotate(-0.27);
+        for (const side of [-1, 1]) {
+          const near = side * 12,
+            far = side * 34;
+          poly(
+            g,
+            [
+              [near, -7],
+              [far, -7],
+              [far, 7],
+              [near, 7],
+            ],
+            paper
+          );
+          for (let i = 0; i < 3; i++) {
+            const v = near + side * (4 + i * 7);
+            line(
+              g,
+              [
+                [v, -7],
+                [v, 7],
+              ],
+              ink,
+              1
+            );
+          }
+          line(
+            g,
+            [
+              [far, 0],
+              [near, 0],
+            ],
+            ink,
+            1
+          );
+          line(
+            g,
+            [
+              [near, 0],
+              [side * 5, 0],
+            ],
+            paper,
+            2
+          );
+        }
+        poly(
+          g,
+          [
+            [-7, -9],
+            [4, -11],
+            [9, -5],
+            [8, 6],
+            [-4, 10],
+            [-9, 4],
+          ],
+          paper
+        );
+        poly(
+          g,
+          [
+            [4, -11],
+            [9, -5],
+            [8, 6],
+            [3, 2],
+          ],
+          "#a19f94"
+        );
+        line(
+          g,
+          [
+            [-2, -7],
+            [-2, 8],
+          ],
+          "#99978e",
+          1
+        );
+        line(
+          g,
+          [
+            [0, -8],
+            [0, -17],
+            [4, -20],
+          ],
+          paper,
+          1.4
+        );
+        dot(g, 4, -20, 1.7, red);
+        g.restore();
+      }
+      // A selects u from zero. B selects the endpoint u + f(x) on exactly the same scale.
+      let gesture = null;
+      function axisExtent() {
+        const s = state;
+        return Math.max(
+          Math.min(32, cfg.limit * 1.2),
+          Math.abs(s.x),
+          Math.abs(s.u),
+          s.phase === "B" ? Math.max(Math.abs(s.u + s.band[0]), Math.abs(s.u + s.band[1])) : 0
+        );
+      }
+      function axisCoordinates(height, extent = axisExtent()) {
+        const half = height / 2 - 21;
+        return { y: (value) => height / 2 - (value / extent) * half, value: (py) => ((height / 2 - py) / half) * extent };
+      }
+      function syncZone(id, enabled, lo, hi, val) {
+        const z = $(id);
+        z.setAttribute("aria-disabled", String(!enabled));
+        z.tabIndex = enabled ? 0 : -1;
+        z.setAttribute("aria-valuemin", lo);
+        z.setAttribute("aria-valuemax", hi);
+        z.setAttribute("aria-valuenow", val);
+      }
+      function draw() {
+        const { g, w, h } = surface("axis"),
+          s = state,
+          c = w / 2,
+          space = w < 550 ? 13 : 23;
+        const { y } = axisCoordinates(h);
+        const zero = y(0);
+        g.fillStyle = ink;
+        g.fillRect(0, 0, c, h);
+        g.fillStyle = paper;
+        g.fillRect(c, 0, w - c, h);
+        g.save();
+        g.beginPath();
+        g.rect(0, 0, c, h);
+        g.clip();
+        for (let i = 0; i < 25; i++) dot(g, (((i * 79) % 137) / 137) * c, (((i * 53) % 103) / 103) * h, i % 7 === 0 ? 1 : 0.6, "#686c61");
+        g.beginPath();
+        g.ellipse(-c * 0.14, h * 1.46, c * 0.93, h * 0.64, -0.16, 0, Math.PI * 2);
+        g.fillStyle = "#2b2e29";
+        g.fill();
+        g.strokeStyle = "#585a4e";
+        g.stroke();
+        g.restore();
+        line(
+          g,
+          [
+            [c - 0.65, 7],
+            [c - 0.65, h - 6],
+          ],
+          "#dad5c7",
+          1.3
+        );
+        line(
+          g,
+          [
+            [c + 0.65, 7],
+            [c + 0.65, h - 6],
+          ],
+          ink,
+          1.3
+        );
+        poly(
+          g,
+          [
+            [c, 2],
+            [c + 4, 10],
+            [c - 4, 10],
+          ],
+          "#8b8b7e"
+        );
+        const extent = axisExtent(),
+          unit = Math.max(4, 2 ** Math.ceil(Math.log2(extent / 10)));
+        for (let i = -Math.floor(extent / unit); i <= Math.floor(extent / unit); i++) {
+          const v = i * unit,
+            yy = y(v),
+            major = i % 2 === 0;
+          line(
+            g,
+            [
+              [c - (major ? 10 : 5), yy],
+              [c, yy],
+            ],
+            "#bdbbad"
+          );
+          line(
+            g,
+            [
+              [c, yy],
+              [c + (major ? 10 : 5), yy],
+            ],
+            "#757668"
+          );
+          if (major && v !== 0 && Math.abs(v) !== cfg.limit) label(g, sign(v), c + space + 9, yy + 4, "#746f64");
+        }
+        for (const v of [-cfg.limit, cfg.limit]) {
+          const outside = Math.abs(v) > extent;
+          const yy = outside ? (v > 0 ? 12 : h - 12) : y(v);
+          line(
+            g,
+            [
+              [c - w * 0.19, yy],
+              [c, yy],
+            ],
+            "#8d5548",
+            1,
+            [3, 5]
+          );
+          line(
+            g,
+            [
+              [c, yy],
+              [c + w * 0.19, yy],
+            ],
+            "#b9826d",
+            1,
+            [3, 5]
+          );
+          label(g, (outside ? (v > 0 ? "↑ " : "↓ ") : "") + sign(v), c + w * 0.19 + 4, yy + 4, red);
+        }
+        label(g, "0", c - 14, zero + 4, "#dedbd0", "right");
+        for (const r of s.history.slice(-120))
+          line(
+            g,
+            [
+              [c - 3, y(r.from)],
+              [c + 3, y(r.from)],
+            ],
+            "#8f9183",
+            1.5
+          );
+        const uy = y(s.u),
+          tx = c - space,
+          rx = c + space;
+        if (s.phase !== "end") {
+          line(
+            g,
+            [
+              [tx, zero],
+              [tx, uy],
+            ],
+            "#e7dfce",
+            2
+          );
+          line(
+            g,
+            [
+              [tx - 12, uy],
+              [c - 2, uy],
+            ],
+            "#e7dfce"
+          );
+          poly(
+            g,
+            [
+              [tx + 4, uy],
+              [tx - 4, uy - 4],
+              [tx - 4, uy + 4],
+            ],
+            paper
+          );
+        }
+        if (s.phase === "B") {
+          const yl = y(s.u + s.band[0]),
+            yh = y(s.u + s.band[1]),
+            yp = y(s.u + s.b);
+          g.fillStyle = "#c4342017";
+          g.fillRect(c + 1, yh, w * 0.3, yl - yh);
+          line(
+            g,
+            [
+              [rx, yl],
+              [rx, yh],
+            ],
+            red,
+            2.5
+          );
+          for (const yy of [yh, yl])
+            line(
+              g,
+              [
+                [rx - 5, yy],
+                [rx + 6, yy],
+              ],
+              red,
+              1.5
+            );
+          if (cfg.opponent === "proof" && ["plus", "minus"].includes(s.branch)) {
+            const other = s.branch === "plus" ? yl : yh;
+            g.beginPath();
+            g.arc(c, other, 4, 0, Math.PI * 2);
+            g.fillStyle = paper;
+            g.fill();
+            g.strokeStyle = red;
+            g.lineWidth = 1.4;
+            g.stroke();
+          }
+          line(
+            g,
+            [
+              [c, yp],
+              [rx + 20, yp],
+            ],
+            red,
+            1.5
+          );
+          poly(
+            g,
+            [
+              [c, yp - 5],
+              [c + 5, yp],
+              [c, yp + 5],
+              [c - 5, yp],
+            ],
+            red
+          );
+          label(g, tr("landing") + " " + sign(s.u + s.b), rx + 24, yp - 5, red);
+        }
+        const t = Math.min(1, (performance.now() - animStart) / 420),
+          pos = fromAnim + (s.x - fromAnim) * (1 - Math.pow(1 - t, 3)),
+          cy = y(pos);
+        const scale = satelliteScale(pos, w, cfg.limit),
+          shipX = c - (w < 550 ? 69 : 101);
+        line(
+          g,
+          [
+            [shipX + 33 * scale, cy],
+            [c - 4, cy],
+          ],
+          "#9f9e90",
+          1,
+          [2, 3]
+        );
+        craft(g, shipX, cy, scale);
+        dot(g, c - 3, cy, 2.6, paper);
+        label(g, "x " + sign(s.x), shipX, Math.min(h - 5, cy + Math.max(18, 24 * scale)), paper, "center");
+      }
+      function updateNumber(side) {
+        const s = state,
+          input = $(side + "Number");
+        if (!input.value.trim() || !input.validity.valid) return;
+        const v = input.valueAsNumber;
+        if (!Number.isFinite(v)) return;
+        if (side === "a" && s.phase === "A" && cfg.mode === "manual") {
+          s.u = v;
+        } else if (side === "b" && s.phase === "B" && cfg.opponent === "human") {
+          s.b = v;
+        } else return;
+        render();
+      }
+      for (const [id, side] of [
+        ["leftZone", "a"],
+        ["rightZone", "b"],
+      ]) {
+        const zone = $(id),
+          isPilot = side === "a";
+        const allowed = () => zone.getAttribute("aria-disabled") === "false";
+        function choose(value) {
+          if (!allowed()) return;
+          const [lo, hi] = state.band;
+          const selected = isPilot
+            ? value
+            : value >= state.u + hi
+              ? hi
+              : value <= state.u + lo
+                ? lo
+                : Math.min(hi, Math.max(lo, Number((value - state.u).toPrecision(14))));
+          $(side + "Number").value = selected;
+          updateNumber(side);
+        }
+        function drag(e) {
+          if (!gesture || gesture.id !== e.pointerId || gesture.zone !== zone) return;
+          const rect = zone.getBoundingClientRect(),
+            coords = axisCoordinates(rect.height, gesture.extent);
+          const val = coords.value(Math.max(21, Math.min(rect.height - 21, e.clientY - rect.top)));
+          choose(Number(val.toFixed(3)));
+        }
+        zone.onpointerdown = (e) => {
+          if (!allowed() || !e.isPrimary || e.button !== 0) return;
+          zone.focus({ preventScroll: true });
+          gesture = { id: e.pointerId, zone, extent: axisExtent() };
+          zone.setPointerCapture(e.pointerId);
+          drag(e);
+        };
+        zone.onpointermove = drag;
+        zone.onlostpointercapture = (e) => {
+          if (gesture?.id === e.pointerId) gesture = null;
+        };
+        zone.onkeydown = (e) => {
+          if (!allowed()) return;
+          const v = isPilot ? state.u : state.u + state.b;
+          const step = e.shiftKey ? 1 : 0.1;
+          const low = isPilot ? -axisExtent() : state.u + state.band[0],
+            high = isPilot ? axisExtent() : state.u + state.band[1];
+          const keys = { ArrowUp: Math.min(high, v + step), ArrowDown: Math.max(low, v - step), Home: low, End: high };
+          if (e.key in keys) {
+            e.preventDefault();
+            choose(keys[e.key]);
+          }
+        };
+      }
+      for (const side of ["a", "b"]) {
+        const num = $(side + "Number");
+        num.required = true;
+        num.oninput = () => updateNumber(side);
+        num.onkeydown = (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            $(side + "Go").click();
+          }
+        };
+      }
+      function schedule() {
+        clearTimeout(autoTimer);
+        if ($("menu").open || document.hidden || state.phase === "end") return;
+        if (state.phase === "A" && cfg.mode !== "manual" && !(tunable(cfg.mode) && $("tuner").open)) autoTimer = setTimeout(lock, 850);
+        if (state.phase === "B" && cfg.opponent === "proof") autoTimer = setTimeout(commit, 1400);
+      }
+      function pane(id) {
+        for (const b of document.querySelectorAll("[data-pane]")) {
+          const selected = b.dataset.pane === id;
+          $(b.dataset.pane).hidden = !selected;
+          b.setAttribute("aria-pressed", String(selected));
+        }
+        if (id === "journal") log();
+      }
+      let savedSlack = 1;
+      function opponentChanged() {
+        const proof = $("opponent").value === "proof";
+        if (proof && !$("C").disabled) {
+          savedSlack = $("C").value;
+          $("C").value = 0;
+        }
+        if (!proof && $("C").disabled) $("C").value = savedSlack;
+        $("C").disabled = proof;
+        $("proofNote").hidden = !proof;
+      }
+      function openMenu() {
+        clearTimeout(autoTimer);
+        $("mode").value = cfg.mode;
+        $("opponent").value = cfg.opponent;
+        $("L").value = cfg.L;
+        $("C").disabled = false;
+        $("C").value = cfg.opponent === "proof" ? savedSlack : cfg.C;
+        opponentChanged();
+        setGainInputs("setupGains", cfg.mode, cfg);
+        $("escapeRadius").value = cfg.limit;
+        $("turns").value = String(cfg.turns);
+        $("resign").hidden = !!cfg.turns || !!state.winner;
+        pane("setup");
+        $("menu").showModal();
+      }
+      $("aGo").onclick = lock;
+      $("bGo").onclick = () => (state.winner ? openMenu() : commit());
+      $("menuOpen").onclick = openMenu;
+      $("closeMenu").onclick = () => $("menu").close();
+      $("menu").onclose = schedule;
+      $("opponent").onchange = opponentChanged;
+      document.querySelectorAll("[data-pane]").forEach((b) => (b.onclick = () => pane(b.dataset.pane)));
+      $("language").onclick = () => {
+        lang = lang === "zh" ? "en" : "zh";
+        try {
+          localStorage.setItem("chart-language", lang);
+        } catch {}
+        translate();
+        render();
+      };
+      $("settings").onsubmit = (e) => {
+        e.preventDefault();
+        const opponent = $("opponent").value;
+        const mode = $("mode").value;
+        const gains = { kp: cfg.kp, ki: cfg.ki, kd: cfg.kd };
+        for (const el of $("setupGains").querySelectorAll("input:not(:disabled)")) gains[el.name] = el.valueAsNumber;
+        cfg = {
+          ...gains,
+          limit: $("escapeRadius").valueAsNumber,
+          mode,
+          opponent,
+          L: $("L").valueAsNumber,
+          C: opponent === "proof" ? 0 : $("C").valueAsNumber,
+          turns: +$("turns").value,
+        };
+        $("menu").close();
+        start();
+      };
+      $("resignA").onclick = () => {
+        finish("B", "aQuit");
+        $("menu").close();
+      };
+      $("resignB").onclick = () => {
+        finish("A", "bQuit");
+        $("menu").close();
+      };
+      function tunable(mode) {
+        return mode === "pid" || mode === "p";
+      }
+      function validGains(id) {
+        return Array.from($(id).querySelectorAll("input:not(:disabled)")).every((el) => el.reportValidity());
+      }
+      function showGainInputs(id, mode) {
+        const box = $(id);
+        box.hidden = !tunable(mode);
+        for (const el of box.querySelectorAll("input")) {
+          const visible = mode === "pid" || (mode === "p" && el.name === "kp");
+          el.parentElement.hidden = !visible;
+          el.disabled = !visible;
+        }
+      }
+      function setGainInputs(id, mode, values) {
+        showGainInputs(id, mode);
+        for (const el of $(id).querySelectorAll("input")) el.value = values[el.name];
+      }
+      for (const id of ["setupGains", "liveGains"]) {
+        const box = $(id);
+        for (const [key, label] of [
+          ["kp", "Kp"],
+          ["ki", "Ki"],
+          ["kd", "Kd"],
+        ]) {
+          const wrap = document.createElement("label");
+          wrap.textContent = label;
+          const el = document.createElement("input");
+          el.name = key;
+          el.type = "number";
+          el.step = "any";
+          el.min = -1e12;
+          el.max = 1e12;
+          el.required = true;
+          wrap.append(el);
+          box.append(wrap);
+        }
+      }
+      $("mode").onchange = () => showGainInputs("setupGains", $("mode").value);
+      $("liveGains").oninput = (e) => {
+        const el = e.target;
+        if (el.disabled || !el.validity.valid || state.winner) return;
+        cfg[el.name] = el.valueAsNumber;
+        if (state.phase === "A") {
+          state.u = thrust();
+          $("aNumber").value = state.u;
+        }
+        render();
+      };
+      $("tuner").ontoggle = () => {
+        if (!$("tuner").open) setGainInputs("liveGains", cfg.mode, cfg);
+        render();
+        schedule();
+      };
+      document.addEventListener("visibilitychange", schedule);
+      new ResizeObserver(draw).observe($("axis"));
+      translate();
+      start();
+    </script>
+  </body>
+</html>

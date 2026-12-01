@@ -1,0 +1,2463 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#242621" />
+    <title>尘埃绘图机 · Dust Plotter</title>
+    <style>
+      :root {
+        --ink: #242621;
+        --sheet: #eeeade;
+        --white: #f9f5ea;
+        --red: #b63321;
+        --muted: #5a5d52;
+        --rule: #969687;
+        --mono: "IBM Plex Mono", Consolas, monospace;
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--sheet);
+        color: var(--ink);
+        font:
+          16px/1.45 "Helvetica Neue",
+          "Noto Sans CJK SC",
+          "Microsoft YaHei",
+          Arial,
+          sans-serif;
+      }
+      button,
+      summary,
+      a {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+        color: inherit;
+        font-weight: 650;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        touch-action: manipulation;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.42;
+      }
+      button:focus-visible,
+      summary:focus-visible,
+      a:focus-visible,
+      canvas:focus-visible {
+        outline: 3px solid #ca5935;
+        outline-offset: 3px;
+      }
+      button:hover:enabled {
+        text-decoration: underline;
+        text-underline-offset: 0.24em;
+      }
+      button:active:enabled {
+        transform: translateY(1px);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      main,
+      header {
+        max-width: 1260px;
+        margin: auto;
+        padding: 0 clamp(16px, 4vw, 62px);
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: clamp(12px, 2vw, 26px);
+        min-height: 100px;
+      }
+      h1,
+      h2,
+      p,
+      figure {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(32px, 3.6vw, 54px);
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -0.055em;
+      }
+      header .mast {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+      .symbol {
+        width: 39px;
+        height: 39px;
+        background: var(--red);
+        display: grid;
+        align-content: center;
+        padding: 6px;
+        gap: 4px;
+        transform: skew(-8deg);
+        flex: none;
+      }
+      .symbol i {
+        height: 4px;
+        background: var(--sheet);
+      }
+      .symbol i:nth-child(2) {
+        background: linear-gradient(90deg, var(--sheet) 33.33%, transparent 33.33% 66.67%, var(--sheet) 66.67%);
+      }
+      .symbol i:nth-child(3) {
+        background: repeating-linear-gradient(
+          90deg,
+          var(--sheet) 0 11.11%,
+          transparent 11.11% 22.22%,
+          var(--sheet) 22.22% 33.33%,
+          transparent 33.33% 66.67%
+        );
+      }
+      .secondaryTitle {
+        font: 700 12px/1.15 var(--mono);
+        letter-spacing: 0.13em;
+        border-left: 1px solid var(--rule);
+        padding-left: 13px;
+        max-width: 84px;
+      }
+      .headerTools {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      #lang {
+        font: 600 14px var(--mono);
+        padding: 10px 0;
+      }
+      .nav {
+        display: flex;
+        border-bottom: 1px solid var(--rule);
+      }
+      .nav button {
+        padding: 10px 12px;
+        color: var(--muted);
+        font-size: 15px;
+        border-bottom: 3px solid transparent;
+        margin-bottom: -1px;
+      }
+      .nav .on {
+        border-color: var(--red);
+        color: var(--ink);
+      }
+      .frame {
+        border: 2px solid var(--ink);
+      }
+      .scene {
+        background: #242621;
+        position: relative;
+      }
+      .scene canvas {
+        width: 100%;
+        height: clamp(300px, 33vw, 440px);
+        display: block;
+        touch-action: pan-y;
+      }
+      .headstrip {
+        position: absolute;
+        inset: 12px 15px auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        pointer-events: none;
+        font: 650 12px var(--mono);
+        letter-spacing: 0.05em;
+        color: #deded1;
+      }
+      .machineStatus {
+        background: #242621e6;
+        padding: 4px 8px;
+        border-left: 3px solid #dc583e;
+      }
+      .sceneNo {
+        font-variant-numeric: tabular-nums;
+        background: #242621e6;
+        padding: 3px 6px;
+      }
+      .workbar {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-height: 82px;
+        padding: 15px 23px;
+        background: var(--white);
+      }
+      .workbar h2,
+      .orderHead h2 {
+        font-size: clamp(19px, 2vw, 28px);
+        letter-spacing: -0.035em;
+        line-height: 1.25;
+      }
+      .controlGroup {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .key,
+      .action,
+      .quiet,
+      .grade button,
+      .tapeTabs button {
+        min-height: 42px;
+        padding: 8px 14px;
+        border: 1px solid var(--ink);
+      }
+      .key {
+        background: var(--ink);
+        color: var(--white);
+        min-width: 84px;
+        touch-action: none;
+      }
+      .key.active {
+        background: var(--red);
+      }
+      .key kbd {
+        color: #c3c3b6;
+        font: 12px var(--mono);
+        margin-left: 9px;
+      }
+      .action {
+        background: var(--red);
+        color: var(--white);
+        border-color: var(--red);
+      }
+      .quiet {
+        background: transparent;
+      }
+      .push {
+        margin-left: auto;
+      }
+      .reset {
+        font-size: 22px;
+        min-width: 44px;
+        min-height: 44px;
+        line-height: 1;
+      }
+      .freeAction {
+        margin-left: auto;
+      }
+      .orderHead {
+        margin-top: 15px;
+        border-top: 2px solid var(--ink);
+        padding: 11px 0 8px;
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+      }
+      .orderHead .jobNo {
+        font: 650 14px var(--mono);
+        color: var(--red);
+      }
+      .orderHead button {
+        margin-left: auto;
+        font-size: 14px;
+      }
+      .orderLayout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        border: 2px solid var(--ink);
+        background: var(--white);
+      }
+      .targets,
+      .recorder {
+        padding: 13px 18px;
+        min-width: 0;
+      }
+      .targets {
+        border-right: 1px solid var(--rule);
+      }
+      .subhead {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+      .subhead h3,
+      .subhead span.title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 750;
+      }
+      .pathData {
+        display: flex;
+        gap: 16px;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        font: 650 13px var(--mono);
+      }
+      .pathData span + span {
+        color: var(--red);
+      }
+      .tree {
+        width: 100%;
+        height: 110px;
+        display: block;
+      }
+      .caption {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .punches {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        margin: 8px 0;
+        background: #ddd5bb;
+        border: 1px solid #8d8773;
+        position: relative;
+        padding: 7px 12px;
+        background-image: radial-gradient(circle, #76756b 1.8px, transparent 2px), radial-gradient(circle, #76756b 1.8px, transparent 2px);
+        background-position:
+          left 1px,
+          left calc(100% - 1px);
+        background-size: 12px 5px;
+        background-repeat: repeat-x;
+      }
+      .punches button {
+        position: relative;
+        flex: 1;
+        min-height: 40px;
+        font: 700 20px var(--mono);
+        border-right: 1px dashed #97907b;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+      }
+      .punches button:last-child {
+        border: 0;
+      }
+      .punches button.on {
+        background: #f6f0dc;
+        box-shadow: inset 0 -3px var(--red);
+      }
+      .punches button.playing {
+        background: var(--ink);
+        color: var(--white);
+      }
+      .punches small {
+        font: 10px var(--mono);
+        color: #646456;
+      }
+      .punches .hole {
+        width: 11px;
+        height: 11px;
+        background: var(--ink);
+        border-radius: 100%;
+        box-shadow: inset 1px 1px 2px #0007;
+      }
+      .punches .empty {
+        background: transparent;
+        border: 1px dotted #666;
+        box-shadow: none;
+      }
+      .punchBar,
+      .tapeTabs,
+      .grade {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .punchBar .key {
+        min-width: 60px;
+      }
+      .punchBar .action {
+        margin-left: auto;
+      }
+      .tapeTabs button,
+      .grade button {
+        padding: 5px 9px;
+        min-height: 34px;
+        font-size: 14px;
+      }
+      .tapeTabs button.on,
+      .grade button.on {
+        background: var(--ink);
+        color: var(--white);
+      }
+      .inspection {
+        margin-top: 14px;
+      }
+      .inspectionTop {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .inspectionTop h2 {
+        font-size: 20px;
+      }
+      .proofs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .proof {
+        background: var(--white);
+        border-top: 3px solid var(--ink);
+        border-bottom: 1px solid var(--rule);
+        padding: 9px 13px;
+        min-width: 0;
+      }
+      .proofHead {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .cardId {
+        font: 750 21px var(--mono);
+      }
+      .stamp {
+        margin-left: auto;
+        font-weight: 800;
+        border: 2px solid currentColor;
+        padding: 1px 8px;
+        transform: rotate(-3deg);
+      }
+      .fail {
+        color: var(--red);
+      }
+      .proof canvas {
+        width: 100%;
+        height: 85px;
+        display: block;
+      }
+      .report {
+        margin: 9px 0;
+        font-weight: 650;
+      }
+      .proof .caption {
+        font: 13px/1.4 var(--mono);
+      }
+      .meta {
+        margin: 18px 0 28px;
+        border-top: 1px solid var(--ink);
+        border-bottom: 1px solid var(--ink);
+        font-size: 15px;
+      }
+      .meta summary {
+        padding: 12px 3px;
+        cursor: pointer;
+        font-weight: 650;
+      }
+      .noteBody {
+        padding: 4px 0 20px;
+        max-width: 950px;
+      }
+      .noteBody p {
+        margin: 8px 0;
+      }
+      .read {
+        font: 14px/1.7 var(--mono);
+        margin: 8px 0;
+      }
+      .eq {
+        font:
+          italic 19px/1.5 Georgia,
+          serif;
+      }
+      .noteBody a {
+        color: var(--red);
+        text-underline-offset: 4px;
+      }
+      .chart {
+        width: 100%;
+        height: 170px;
+        display: block;
+        background: var(--white);
+      }
+      .paperToolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .paperToolbar button {
+        min-height: 36px;
+        font-size: 14px;
+      }
+      .sr {
+        position: absolute;
+        clip-path: inset(50%);
+        height: 1px;
+        width: 1px;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      .workbar .hint {
+        font-size: 14px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+      @media (max-width: 800px) {
+        header {
+          min-height: 80px;
+        }
+        .secondaryTitle {
+          display: none;
+        }
+        .headerTools {
+          gap: 12px;
+        }
+        .workbar {
+          gap: 8px;
+          flex-wrap: wrap;
+          padding: 12px;
+        }
+        .key {
+          min-width: 70px;
+        }
+        .workbar h2 {
+          font-size: 21px;
+        }
+        .targets,
+        .recorder {
+          padding: 10px;
+        }
+        .pathData {
+          gap: 8px;
+        }
+      }
+      @media (max-width: 610px) {
+        main,
+        header {
+          padding: 0 12px;
+        }
+        header {
+          min-height: 99px;
+          align-items: flex-start;
+          padding-top: 12px;
+          position: relative;
+        }
+        .headerTools {
+          margin-top: 0;
+        }
+        .nav {
+          position: absolute;
+          bottom: 5px;
+          left: 12px;
+        }
+        .nav button {
+          padding: 4px 9px;
+          min-height: 33px;
+          font-size: 14px;
+        }
+        .symbol {
+          width: 29px;
+          height: 29px;
+          padding: 4px;
+          gap: 3px;
+        }
+        .mast {
+          gap: 8px !important;
+        }
+        h1 {
+          font-size: 32px;
+        }
+        .workbar {
+          gap: 6px;
+        }
+        .workbar > div:first-child {
+          flex: 1 1 100%;
+          margin-bottom: 3px;
+        }
+        .freeAction {
+          font-size: 14px;
+          padding: 7px 9px;
+        }
+        .key kbd {
+          display: none;
+        }
+        .key {
+          min-width: 54px;
+          padding: 8px;
+        }
+        .reset {
+          min-width: 33px;
+        }
+        .orderLayout {
+          grid-template-columns: 1fr;
+        }
+        .targets {
+          border-right: 0;
+          border-bottom: 1px solid var(--rule);
+        }
+        .tree {
+          height: 97px;
+        }
+        .orderHead {
+          margin-top: 10px;
+        }
+        .orderHead h2 {
+          font-size: 18px;
+        }
+        .proofs {
+          gap: 6px;
+        }
+        .proof {
+          padding: 6px;
+        }
+        .proofHead {
+          gap: 4px;
+        }
+        .stamp {
+          font-size: 13px;
+          padding: 2px 4px;
+        }
+        .cardId {
+          font-size: 17px;
+        }
+        .proof .caption {
+          font-size: 12px;
+        }
+        .inspectionTop h2 {
+          font-size: 17px;
+        }
+        .grade button {
+          font-size: 13px;
+        }
+        .headstrip {
+          inset: 5px 6px auto;
+        }
+        .headstrip .sceneNo {
+          font-size: 11px;
+        }
+        .orderHead,
+        .inspectionTop {
+          flex-wrap: wrap;
+        }
+        .punches button {
+          min-height: 43px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+        }
+      }
+      .punch-pair {
+        display: grid;
+        gap: 4px;
+      }
+      .punches .hole {
+        width: 9px;
+        height: 9px;
+      }
+      .blueArm {
+        width: 100%;
+        max-width: 510px;
+        height: 135px;
+        background: #f9f5ea;
+        display: block;
+        border-left: 2px solid var(--ink);
+      }
+      #machine {
+        touch-action: none;
+      }
+      .handTest {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(225px, 0.7fr);
+        background: var(--white);
+        border: 1px solid var(--ink);
+        margin: 15px 0;
+      }
+      .handDraw {
+        min-width: 0;
+        align-self: stretch;
+        display: flex;
+        align-items: center;
+      }
+      .handDraw canvas {
+        display: block;
+        width: 100%;
+        height: 219px;
+      }
+      .handTools {
+        padding: 16px;
+        border-left: 1px solid var(--rule);
+        min-width: 0;
+      }
+      .handTools h2 {
+        font-size: 19px;
+        margin: 0;
+      }
+      .handTools label {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 14px;
+      }
+      .handTools output,
+      .handRead {
+        font-family: var(--mono);
+        font-variant-numeric: tabular-nums;
+      }
+      .handTools input {
+        width: 100%;
+        accent-color: var(--red);
+        margin: 4px 0 10px;
+      }
+      .handTools p,
+      .buildNote {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .handTools .quiet {
+        min-height: 32px;
+        padding: 4px 8px;
+        font-size: 14px;
+      }
+      .handRead {
+        display: block;
+        margin-top: 8px;
+        font-size: 15px;
+        font-weight: bold;
+      }
+      .mechanicsText {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+      }
+      .mechanicsText h3,
+      .noteBody > h3 {
+        margin: 12px 0 4px;
+      }
+      .buildNote {
+        border-top: 1px solid var(--rule);
+        padding-top: 9px;
+      }
+      @media (max-width: 640px) {
+        .handTest,
+        .mechanicsText {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        .handTools {
+          border-left: 0;
+          border-top: 1px solid var(--rule);
+        }
+        .handDraw canvas {
+          height: 175px;
+        }
+        .scene canvas {
+          height: 270px;
+        }
+      }
+      html {
+        scrollbar-gutter: stable;
+      }
+      #benchControls {
+        border: 2px solid var(--ink);
+        border-top: 0;
+      }
+      .punchDesk {
+        display: grid;
+        grid-template-columns: minmax(110px, 1fr) minmax(100px, 1fr);
+        gap: clamp(10px, 1.6vw, 22px);
+        align-items: center;
+        margin-top: 8px;
+      }
+      .editTape {
+        background: #ddd5bb;
+        border: 1px solid #8d8773;
+        max-width: 240px;
+      }
+      .channelNames,
+      .punches button {
+        display: grid;
+        grid-template-columns: 1fr 22px 22px 1fr;
+        gap: 4px;
+        align-items: center;
+        justify-items: center;
+      }
+      .channelNames {
+        height: 17px;
+        color: #44493e;
+        font: 700 12px var(--mono);
+        margin: 0 6px;
+      }
+      .channelNames span:first-child {
+        grid-column: 2;
+      }
+      .punches {
+        display: grid;
+        padding: 0 6px 2px;
+        margin: 0;
+        border: 0;
+        background: radial-gradient(circle, #847e6a 1.2px, transparent 1.6px) left 1px top/4px 12px repeat-y;
+      }
+      .punches button {
+        border: 0;
+        border-top: 1px dashed #a29a81;
+        min-height: 33px;
+        padding: 0 2px;
+        width: 100%;
+        font-size: 15px;
+      }
+      .punches button:last-child {
+        border-top: 1px dashed #a29a81;
+      }
+      .punch-pair {
+        display: contents;
+      }
+      .punches .hole {
+        width: 10px;
+        height: 10px;
+      }
+      .punches button.on {
+        box-shadow: inset 3px 0 var(--red);
+      }
+      .punches button.playing {
+        box-shadow: inset 3px 0 #eb805f;
+      }
+      .punches button.playing small {
+        color: var(--white);
+      }
+      .punches button.playing .hole:not(.empty) {
+        background: #ff9b76;
+      }
+      .punches button.playing:disabled {
+        opacity: 1;
+      }
+      .punchBar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .punchBar .key {
+        min-width: 0;
+        padding: 8px 4px;
+      }
+      .punchBar .action {
+        grid-column: 1/-1;
+        width: 100%;
+        margin: 0;
+      }
+      @media (max-width: 770px) {
+        .punchBar {
+          grid-template-columns: 1fr;
+        }
+        .punchBar .action {
+          grid-column: auto;
+        }
+      }
+      @media (max-width: 610px) {
+        .punches button {
+          min-height: 44px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="mast">
+        <span aria-hidden="true" class="symbol"><i></i><i></i><i></i></span>
+        <h1 id="title">尘埃绘图机</h1>
+        <span class="secondaryTitle" id="subtitle" aria-hidden="true">DUST PLOTTER</span>
+      </div>
+      <div class="headerTools">
+        <nav class="nav" aria-label="模式" id="nav"><button id="bench" data-i="bench"></button><button id="orders" data-i="orders"></button></nav>
+        <button id="lang">English</button>
+      </div>
+    </header>
+    <main>
+      <section class="frame">
+        <figure class="scene" id="scene">
+          <canvas id="machine" role="img"></canvas>
+          <figcaption class="headstrip"><span class="machineStatus" id="mStatus"></span><span class="sceneNo" id="mTime"></span></figcaption>
+        </figure>
+      </section>
+      <div class="workbar" id="benchControls">
+        <div>
+          <h2 data-i="prompt"></h2>
+          <p class="hint" id="benchHint"></p>
+        </div>
+        <div class="controlGroup">
+          <button class="key" id="left"><span data-i="left"></span><kbd>↓</kbd></button
+          ><button class="key" id="right"><span data-i="right"></span><kbd>↑</kbd></button>
+        </div>
+        <button class="reset" id="rewind">↺</button><button class="action freeAction" id="take" data-i="take"></button>
+      </div>
+      <section id="orderArea" hidden>
+        <div class="orderHead">
+          <span id="jobNo" class="jobNo"></span>
+          <h2 data-i="objective"></h2>
+          <button class="quiet" id="next" data-i="next"></button>
+        </div>
+        <div class="orderLayout">
+          <div class="targets">
+            <div class="subhead">
+              <h3 data-i="cards"></h3>
+              <span class="pathData" id="addresses"></span>
+            </div>
+            <canvas class="tree" id="cantor" role="img"></canvas>
+            <p class="caption" id="treeHint"></p>
+          </div>
+          <div class="recorder">
+            <div class="subhead">
+              <h3 data-i="tape"></h3>
+              <div class="tapeTabs"><button id="t1">T1</button><button id="t2" hidden>T2</button></div>
+            </div>
+            <div class="punchDesk">
+              <div class="editTape">
+                <div class="channelNames" aria-hidden="true"><span>L</span><span>R</span></div>
+                <div class="punches" id="punches"></div>
+              </div>
+              <div class="punchBar">
+                <button id="pLeft" class="key" data-i="pLeft"></button><button id="pRight" class="key" data-i="pRight"></button
+                ><button class="action" id="run" data-i="run"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <section class="inspection" id="inspection" hidden>
+          <div class="inspectionTop">
+            <h2 data-i="prints"></h2>
+            <div class="grade" aria-label="验收标准" id="grade"><button id="loose">±4.5 mm</button><button id="exact" data-i="exact"></button></div>
+          </div>
+          <div class="proofs">
+            <article class="proof">
+              <div class="proofHead"><strong class="cardId">● A</strong><span id="sourceA"></span><span class="stamp" id="stampA"></span></div>
+              <canvas id="proofA" role="img"></canvas>
+              <p class="caption" id="errA"></p>
+            </article>
+            <article class="proof">
+              <div class="proofHead"><strong class="cardId">△ B</strong><span id="sourceB"></span><span class="stamp" id="stampB"></span></div>
+              <canvas id="proofB" role="img"></canvas>
+              <p class="caption" id="errB"></p>
+            </article>
+          </div>
+          <p id="report" role="status" class="report"></p>
+        </section>
+      </section>
+      <details class="meta" id="note">
+        <summary data-i="blueprint"></summary>
+        <div class="noteBody">
+          <p data-i="principle"></p>
+          <section class="handTest">
+            <div class="handDraw"><canvas id="linkage" role="img"></canvas></div>
+            <div class="handTools">
+              <h2 data-i="handTitle"></h2>
+              <p data-i="handHint"></p>
+              <label for="handQ"><span data-i="rackName"></span><output id="handQVal"></output></label
+              ><input id="handQ" type="range" min="-100" max="100" step="1" value="40" />
+              <label for="handAngle"><span data-i="angleName"></span><output id="handAVal"></output></label
+              ><input id="handAngle" type="range" min="0" max="180" step="any" value="39.7144080275" />
+              <button class="quiet" id="half" data-i="half"></button><output class="handRead" id="handRead"></output>
+            </div>
+          </section>
+          <div class="mechanicsText">
+            <section>
+              <h3 data-i="diskTitle"></h3>
+              <p data-i="diskText"></p>
+              <div class="eq">−ṙ / (Ωr) = tan α</div>
+              <p data-i="shaftText"></p>
+            </section>
+            <section>
+              <h3 data-i="slotTitle"></h3>
+              <p data-i="slotText"></p>
+              <div class="eq">y = (r/L) q</div>
+              <p data-i="rackText"></p>
+            </section>
+          </div>
+          <p class="buildNote" data-i="buildLimit"></p>
+          <h3 data-i="currentTrace"></h3>
+          <div class="read" id="read"></div>
+          <div class="paperToolbar">
+            <span class="caption" id="legend"></span>
+            <div id="curveTools"><button id="curveCard" class="quiet"></button> <button id="zoom" class="quiet"></button></div>
+          </div>
+          <canvas id="trace" class="chart" role="img"></canvas>
+          <p data-i="caveat"></p>
+          <a href="https://arxiv.org/abs/2607.02279" target="_blank" rel="noopener">Invariance Entropy in the Dust</a>
+        </div>
+      </details>
+      <div class="sr" aria-live="polite" id="announce"></div>
+    </main>
+    <script>
+      "use strict";
+      const T = 4,
+        MM = 100,
+        EPS = 4.5,
+        BLANK = () => Array(T).fill(0);
+      const jobs = [
+        [
+          [1, -1, 1, 1],
+          [1, -1, 1, -1],
+        ],
+        [
+          [-1, 1, -1, 1],
+          [-1, -1, -1, 1],
+        ],
+        [
+          [1, 1, -1, -1],
+          [1, 1, -1, 1],
+        ],
+        [
+          [-1, -1, 1, 1],
+          [1, -1, 1, 1],
+        ],
+      ];
+      function beatAt(t) {
+        return Math.min(T - 1, Math.max(0, Math.floor(t)));
+      }
+      function tapeTravel(word, start, end) {
+        let distance = 0;
+        for (let i = beatAt(start); i < T && i < end; i++) {
+          const duration = Math.min(end, i + 1) - Math.max(start, i);
+          distance += word[i] * duration;
+        }
+        return distance;
+      }
+      function displacement(word, t) {
+        return tapeTravel(word, 0, t);
+      }
+      // The shaft advances by one radian per model second. Dimensions below are in mm.
+      const GUIDE_SPACING = 200;
+      const SHAFT_SPEED = 1;
+      const ROLLER_SLOPE = 1; // tan(45 degrees), measured from the positive disk tangent.
+      function mechanismAt(shaftAngle, inputMM) {
+        const radius = GUIDE_SPACING * Math.exp(-shaftAngle * ROLLER_SLOPE);
+        const leverSlope = inputMM / GUIDE_SPACING;
+        return { radius, ratio: radius / GUIDE_SPACING, height: radius * leverSlope, leverSlope };
+      }
+
+      function pen(word, t) {
+        return mechanismAt(t * SHAFT_SPEED, MM * displacement(word, t)).height;
+      }
+      function peakError(a, b) {
+        let start = 0,
+          peak = 0;
+        for (let i = 0; i < T; i++) {
+          const v = a[i] - b[i];
+          const at = (s) => Math.abs(start + v * s) * Math.exp(-i - s) * MM;
+          peak = Math.max(peak, at(0), at(1));
+          if (v) {
+            const s = 1 - start / v;
+            if (s > 0 && s < 1) peak = Math.max(peak, at(s));
+          }
+          start += v;
+        }
+        return peak;
+      }
+      function stage(id, W, H) {
+        const cv = el(id),
+          r = cv.getBoundingClientRect();
+        if (!r.width || !r.height) return null;
+        const dpr = Math.min(devicePixelRatio || 1, 2),
+          w = Math.round(r.width * dpr),
+          h = Math.round(r.height * dpr);
+        if (cv.width !== w || cv.height !== h) {
+          cv.width = w;
+          cv.height = h;
+        }
+        const g = cv.getContext("2d");
+        g.setTransform(w / W, 0, 0, h / H, 0, 0);
+        g.clearRect(0, 0, W, H);
+        return g;
+      }
+      function poly(g, p, fill, stroke = null, width = 1) {
+        g.beginPath();
+        g.moveTo(...p[0]);
+        p.slice(1).forEach((pt) => g.lineTo(...pt));
+        g.closePath();
+        if (fill) {
+          g.fillStyle = fill;
+          g.fill();
+        }
+        if (stroke) {
+          g.strokeStyle = stroke;
+          g.lineWidth = width;
+          g.stroke();
+        }
+      }
+      function line(g, x, y, X, Y, col, w = 1) {
+        g.beginPath();
+        g.moveTo(x, y);
+        g.lineTo(X, Y);
+        g.strokeStyle = col;
+        g.lineWidth = w;
+        g.stroke();
+      }
+      function dot(g, x, y, r, fill, stroke = null, w = 1) {
+        g.beginPath();
+        g.arc(x, y, r, 0, 2 * Math.PI);
+        if (fill) {
+          g.fillStyle = fill;
+          g.fill();
+        }
+        if (stroke) {
+          g.strokeStyle = stroke;
+          g.lineWidth = w;
+          g.stroke();
+        }
+      }
+      function label(g, s, x, y, size, col, align = "left", bold = false) {
+        g.fillStyle = col;
+        g.textAlign = align;
+        g.font = (bold ? "700 " : "500 ") + size + "px " + (lang === "zh" ? 'Arial,"Microsoft YaHei",sans-serif' : "Consolas,monospace");
+        g.fillText(s, x, y);
+      }
+      function rivet(g, x, y, r) {
+        dot(g, x, y, r, bone, ink, 1.5);
+        line(g, x - r * 0.47, y + r * 0.47, x + r * 0.47, y - r * 0.47, ink, 1.2);
+      }
+      const el = (id) => document.getElementById(id);
+      const words = {
+        readerName: ["纸带读头", "Tape reader"],
+        readerLoad: ["装带", "Loaded"],
+        readerEnd: ["已读完", "Finished"],
+        reading: ["{0} · 第 {1}/4 拍 · {2}", "{0} · Beat {1}/4 · {2}"],
+        readLeft: ["L 孔 · 下拉", "L hole · Lower"],
+        readRight: ["R 孔 · 上推", "R hole · Lift"],
+        readDone: ["{0} · 四拍已读完", "{0} · All four beats read"],
+        readerAlt: ["上方是四行双孔道纸带，下方是受纸带驱动的滑块与笔尖。", "A four-row, two-channel tape feeds the reader above the rack and pen."],
+        title: ["尘埃绘图机", "Dust Plotter"],
+        bench: ["试机", "Test bench"],
+        orders: ["双卡订单", "Orders"],
+        prompt: ["按住上推，再松手", "Hold Lift, then release"],
+        left: ["下拉", "Lower"],
+        right: ["上推", "Lift"],
+        take: ["接第一单", "Take order 01"],
+        resume: ["回到订单", "Resume order"],
+        rewind: ["重新上弦", "Rewind"],
+        objective: ["用尽量少的纸带印出两张卡", "Print both cards with as few tapes as possible"],
+        next: ["换一单", "Next order"],
+        cards: ["康托尔指令卡", "Cantor cards"],
+        tape: ["给四拍纸带打孔", "Punch a four-beat tape"],
+        pLeft: ["打左孔", "Punch L"],
+        pRight: ["打右孔", "Punch R"],
+        run: ["走带验收", "Run & inspect"],
+        prints: ["印样验收", "Print inspection"],
+        exact: ["精确重合", "Exact fit"],
+        blueprint: ["机构图与论文", "Mechanism & paper"],
+        principle: [
+          "转盘和摇杆共用一条中心轴线。骨白色滑块决定摇杆的倾斜程度，斜轮决定从摇杆的哪个位置把高度传给笔架。",
+          "The disc and lever share a centreline. The ivory input block tilts the slotted lever. The skew roller sets where the output pin takes its height from the lever.",
+        ],
+        handTitle: ["手摇检验", "Try the linkage by hand"],
+        handHint: [
+          "固定滑块，慢慢转盘。也可以固定转盘，单独移动滑块。",
+          "Hold the rack still and turn the disc, or hold the disc still and move the rack.",
+        ],
+        rackName: ["滑块高度 q", "Rack height q"],
+        angleName: ["转盘角度 θ", "Disc angle θ"],
+        half: ["停在半径一半处", "Set half radius"],
+        diskTitle: ["斜轮为什么自行向内走？", "What draws the roller inward?"],
+        diskText: [
+          "转盘逆时针转，角速度为 Ω。轮架沿固定半径自由移动，轮叉锁住方向，轮片的滚动方向从盘面切向朝外偏 α。接触处盘面每秒掠过 Ωr。轮片只能顺着轮面滚，沿半径向内的速度便等于 Ωr tan α。半径越小，同一秒内退得越少。",
+          "The disc turns anticlockwise at angular speed Ω. The carriage moves on a fixed radial rail. Its fork holds the rolling direction at angle α from the tangent toward the outward radius. The surface moves past at Ωr. Without sideways slip, inward carriage speed is Ωr tan α. At half the radius, the carriage retreats half as fast.",
+        ],
+        shaftText: [
+          "取 α = 45°、Ω = 1 rad/s，起始半径 L = 200 mm。用 z = r/L 表示倍率，便得到 ż = −z，初值为 1。手摇速度有变化时，以转盘转角计拍，同样的角度仍会留下同样的倍率。",
+          "Set α to 45°, Ω to 1 rad/s and the starting radius L to 200 mm. The ratio z = r/L then obeys ż = −z with initial value 1. With a hand crank, indexing beats by shaft angle preserves the ratio at each angle even if cranking speed varies.",
+        ],
+        slotTitle: ["滑块怎样带动笔尖？", "How does the rack move the pen?"],
+        slotText: [
+          "在随架固定的坐标中，支点 O = (0,0)。输入销 A = (L,q) 在摇杆的直槽内滑动。斜轮架带着另一条纵向导轨移到 x = r，取样销 P 同时穿入这条导轨和摇杆的直槽。P 的高度由两条直线的交点确定。它还能在笔架的水平槽中左右滑动，因此只把高度传给笔尖。",
+          "In frame coordinates the pivot is O = (0,0). The input pin A = (L,q) slides in the straight lever slot. The roller carriage carries a vertical guide at x = r. The output pin P lies in both guide and lever slot. Their intersection sets its height. P slides horizontally inside the vertically guided pen yoke, so only its height reaches the nib.",
+        ],
+        rackText: [
+          "主轴经正反齿轮、离合器和齿条驱动 A。纸带的右孔选上行，左孔选下行；松手时制动器锁住齿条。两档行程均为每拍 100 mm，所以在行程内 q̇ = u。走纸滚筒也由同一轴驱动。",
+          "Forward and reverse gears, a clutch and a rack drive A from the main shaft. A right punch lifts it, a left punch lowers it. Releasing the control brakes the rack. Each gear gives 100 mm per beat, so q̇ = u within the travel. The paper roller is driven from the same shaft.",
+        ],
+        buildLimit: [
+          "这是有限行程的理想刚体运动学仿真。转盘、摇杆和传动槽分层安装，摇杆有独立支承，输入销与取样销从不同层入槽。实物须预紧滚轮以保持牵引，槽长须覆盖全行程；接触斑的微滑、齿隙和换向时间会带来误差。倒回起点时先抬笔、脱开输入并使滑块回零。",
+          "This is an ideal rigid-body simulation over finite travel. The disc, independently supported lever and output guides occupy separate layers, with the two pins engaging the lever at different depths. A build needs roller preload, traction and slots long enough for the full stroke. Contact creep, backlash and finite reversal time introduce error. To rewind, lift the nib, disengage the input and return the rack to zero.",
+        ],
+        currentTrace: ["本次走纸", "Current print run"],
+        diskLabel: ["斜置滚轮", "Skew roller"],
+        sliderLabel: ["输入滑块 A", "Input rack A"],
+        yokeLabel: ["笔架", "Pen yoke"],
+        armLabel: ["直槽摇杆", "Slotted lever"],
+        plate: ["转盘", "DISC"],
+        caveat: [
+          "每层康托尔区间的左、右分支对应一拍控制。这里截取四层，将一个位移单位印成 100 mm。游戏用同时刻两笔迹的最大纵向偏差验收；±4.5 mm 带给出论文几何邻域的一个充分条件。精确验收要求全程重合。",
+          "Each left or right branch of a Cantor interval supplies one beat of control. This game reads four levels, with 100 mm per unit of displacement. The largest same-time vertical error grades a print. The ±4.5 mm band is a sufficient condition for the geometric neighbourhood used in the paper. Exact fit requires coincidence throughout.",
+        ],
+        demo: ["松手示范", "Release demo"],
+        idle: ["已上弦", "Wound & ready"],
+        drive: ["滑块移动", "Slider moving"],
+        release: ["滑块停住 · 笔尖回收", "Slider at rest · pen returning"],
+        done: ["走纸结束", "End of strip"],
+        ready: ["纸带待命", "Tape deck ready"],
+        running: ["走带中", "Printing"],
+        inspected: ["已出印样", "Prints ready"],
+        hint: ["看滑块停住以后，笔尖往哪走。", "Watch the pen after the slider stops."],
+        again: ["按住任一方向可以重新试机。", "Hold either direction for another run."],
+        stylus: ["笔尖", "PEN"],
+        carriage: ["滑块", "SLIDER"],
+        feed: ["走纸", "PAPER FEED"],
+        fork: ["第 {0} 拍首次分岔。左孔下拉，右孔上推。", "First split at beat {0}. L lowers the rack, R lifts it."],
+        zoomTree: ["第 {0} 拍", "Beat {0}"],
+        bname: ["第 {0} 拍", "Beat {0}"],
+        blank: ["空", "blank"],
+        pass: ["合格", "PASS"],
+        fail: ["超差", "FAIL"],
+        error: ["最大偏差 {0} mm", "Peak error {0} mm"],
+        oneTape: ["一带双印。两张印样都合格。", "One tape delivers both prints."],
+        tryExact: ["换成「精确重合」，再看{0}的印章。", "Try Exact fit and watch the stamp on {0}."],
+        twoTapes: ["两张印样都合格，使用了两条纸带。", "Both prints pass using two tapes."],
+        one: ["一张合格。可以录 T2 补齐另一张。", "One print passes. Record T2 for the other card."],
+        none: ["两张均超差。对照卡片方向，点选一拍重新打孔。", "Both prints miss. Select a beat and repunch it using the card directions."],
+        printLegend: ["朱红实线为笔迹，黑虚线为目标。", "Vermilion is the print, black dashes the target."],
+        freeLegend: ["试机笔迹 · 横轴为时间，纵轴为 mm", "Test trace · time horizontally, displacement in mm vertically"],
+        zoom: ["放大末拍", "Zoom beat 4"],
+        full: ["全程", "Full strip"],
+        beat: ["第 {0} 拍", "Beat {0}"],
+        tapeEdit: ["{0} 第 {1} 拍，{2}", "{0}, beat {1}, {2}"],
+        armAlt: [
+          "同一刻的转盘半径和槽杆交点。手摇调节可改变转角和输入高度。",
+          "Disc radius and lever intersection at the same instant. Hand controls set the angle and input height.",
+        ],
+        pivot: ["支点", "Pivot"],
+        pickoff: ["取样点", "Pickoff"],
+        liveAlt: [
+          "斜轮径向内移，取样销沿直槽推动笔架。可上下拖动骨白色滑块。",
+          "The skew roller moves inward, and the pin in the slotted lever drives the pen yoke. Drag the ivory rack vertically.",
+        ],
+        graded: ["印样 {0}，{1}，最大偏差 {2} mm", "Print {0}, {1}, peak error {2} mm"],
+        mode: ["工作模式", "Work mode"],
+        standard: ["验收标准", "Inspection standard"],
+        tapeHelp: ["先选一拍，再打左孔或右孔。", "Select a beat, then punch L or R."],
+      };
+      let lang = "zh";
+      try {
+        if (localStorage.getItem("dust-plotter.lang") === "en") lang = "en";
+      } catch {}
+      const t = (k, ...a) => words[k][lang === "en" ? 1 : 0].replace(/\{(\d+)\}/g, (_, n) => a[n]);
+      const dirs = (w) => w.map((d) => (d > 0 ? "→" : "←")).join(" ");
+      let mode = "free",
+        freeState = "idle",
+        time = 0,
+        pos = 0,
+        drive = 0,
+        freeLine = [[0, 0]];
+      let job = 0,
+        entered = false,
+        active = 0,
+        cursor = 0,
+        strict = false,
+        second = false,
+        running = false,
+        tapes = [BLANK(), BLANK()],
+        printed = [null, null],
+        playword = null,
+        curveCard = 0,
+        zoom = false;
+      let raf = 0,
+        last = null,
+        lastBeat = -1,
+        pointer = null,
+        heldKey = null,
+        drag = null,
+        dragOffset = 0,
+        geometry = null;
+      const ink = "#242621",
+        bone = "#e9e5d7",
+        red = "#b63524";
+      const letter = (i) => (i ? "B" : "A"),
+        tapeName = (i) => "T" + (i + 1),
+        limit = () => (strict ? 0 : EPS);
+      const choose = (btn, condition) => {
+        btn.classList.toggle("on", condition);
+        btn.setAttribute("aria-pressed", String(condition));
+      };
+      function clearInput() {
+        drive = 0;
+        drag = null;
+        pointer = null;
+        heldKey = null;
+        el("left").classList.remove("active");
+        el("right").classList.remove("active");
+      }
+      function resetBench(demo = false) {
+        clearInput();
+        freeState = demo ? "demo" : "idle";
+        time = 0;
+        pos = 0;
+        freeLine = [[0, 0]];
+        last = null;
+      }
+      function loaded() {
+        time = printed[active] ? T : 0;
+        pos = printed[active] ? displacement(printed[active], T) : 0;
+        last = null;
+      }
+      function modeTo(m) {
+        if (mode === m) return;
+        clearInput();
+        running = false;
+        playword = null;
+        mode = m;
+        if (m === "free") resetBench();
+        else {
+          entered = true;
+          loaded();
+        }
+        ui();
+      }
+      function resetOrder() {
+        job = (job + 1) % jobs.length;
+        tapes = [BLANK(), BLANK()];
+        printed = [null, null];
+        active = cursor = curveCard = 0;
+        strict = second = zoom = running = false;
+        playword = null;
+        loaded();
+        ui();
+      }
+      function punch(d) {
+        if (mode !== "job" || running) return;
+        let w = tapes[active];
+        if (w[cursor] !== d) {
+          w[cursor] = d;
+          printed[active] = null;
+          loaded();
+        }
+        let blank = w.findIndex((v, i) => i > cursor && !v);
+        if (blank < 0) blank = w.indexOf(0);
+        cursor = blank >= 0 ? blank : (cursor + 1) % T;
+        ui();
+      }
+      function startRun() {
+        if (running || tapes[active].includes(0)) return;
+        clearInput();
+        playword = tapes[active].slice();
+        time = pos = 0;
+        last = null;
+        lastBeat = 0;
+        running = true;
+        ui();
+        const scene = el("scene"),
+          rect = scene.getBoundingClientRect();
+        if (rect.top < 0 || rect.bottom > window.innerHeight) scene.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+      function startDrive(d) {
+        if (mode !== "free") return;
+        if (freeState !== "live") resetBench();
+        freeState = "live";
+        drive = d;
+        el("left").classList.toggle("active", d < 0);
+        el("right").classList.toggle("active", d > 0);
+        ui();
+      }
+      function status() {
+        if (mode === "free") return t(freeState === "live" ? (drive ? "drive" : "release") : freeState);
+        if (running) {
+          const i = beatAt(time);
+          return t("reading", tapeName(active), i + 1, t(playword[i] > 0 ? "readRight" : "readLeft"));
+        }
+        return printed[active] ? t("readDone", tapeName(active)) : t("ready");
+      }
+      function samples(word, start, end, n = 160) {
+        return Array.from({ length: n + 1 }, (_, i) => {
+          const s = start + ((end - start) * i) / n;
+          return [s, pen(word, s)];
+        });
+      }
+      function assessments() {
+        const rows = printed.map((w) => w && jobs[job].map((target) => peakError(w, target)));
+        const single = rows.findIndex((row) => row && row.every((e) => e <= limit()));
+        const slips = jobs[job].map((_, j) => {
+          let best = single;
+          if (best < 0)
+            rows.forEach((row, i) => {
+              if (row && (best < 0 || row[j] < rows[best][j])) best = i;
+            });
+          if (best < 0) return null;
+          return { tape: best, error: rows[best][j], pass: rows[best][j] <= limit(), word: printed[best] };
+        });
+        return { single, slips, count: slips.filter((s) => s?.pass).length };
+      }
+      function setLang() {
+        document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
+        document.title = t("title");
+        document.querySelectorAll("[data-i]").forEach((n) => (n.textContent = t(n.dataset.i)));
+        el("title").textContent = t("title");
+        el("subtitle").textContent = lang === "en" ? "尘埃绘图机" : "DUST PLOTTER";
+        el("lang").textContent = lang === "en" ? "中文" : "English";
+        el("lang").lang = lang === "en" ? "zh-CN" : "en";
+        el("nav").setAttribute("aria-label", t("mode"));
+        el("grade").setAttribute("aria-label", t("standard"));
+        el("rewind").title = t("rewind");
+        el("rewind").setAttribute("aria-label", t("rewind"));
+        el("punches").title = t("tapeHelp");
+        el("linkage").setAttribute("aria-label", t("armAlt"));
+        ui();
+        handReadout();
+      }
+      function ui() {
+        const isJob = mode === "job";
+        el("orderArea").hidden = !isJob;
+        el("benchControls").hidden = isJob;
+        el("machine").setAttribute("aria-label", t(isJob ? "readerAlt" : "liveAlt"));
+        choose(el("bench"), !isJob);
+        choose(el("orders"), isJob);
+        const signal = status();
+        el("mStatus").textContent = signal;
+        if (el("announce").textContent !== (isJob ? signal : "")) el("announce").textContent = isJob ? signal : "";
+        el("benchHint").textContent = t(freeState === "done" ? "again" : "hint");
+        el("take").textContent = t(entered ? "resume" : "take");
+        el("curveTools").hidden = !isJob;
+        el("legend").textContent = t(isJob ? "printLegend" : "freeLegend");
+        el("trace").setAttribute("aria-label", el("legend").textContent);
+        el("curveCard").textContent = (lang === "en" ? "Card " : "卡 ") + letter(curveCard);
+        el("zoom").textContent = t(zoom ? "full" : "zoom");
+        if (isJob) {
+          const card = jobs[job],
+            split = card[0].findIndex((v, i) => v !== card[1][i]) + 1;
+          el("jobNo").textContent = String(job + 1).padStart(2, "0") + " / 04";
+          el("treeHint").textContent = t("fork", split);
+          el("addresses").innerHTML = card.map((w, i) => "<span>" + (i ? "△ B" : "● A") + " " + dirs(w) + "</span>").join("");
+          el("cantor").setAttribute("aria-label", el("addresses").textContent + ". " + t("fork", split));
+          const a = assessments(),
+            has = printed.some(Boolean);
+          if (has && a.count < 2) second = true;
+          el("t2").hidden = !second;
+          [el("t1"), el("t2")].forEach((b, i) => {
+            choose(b, i === active);
+            b.disabled = running;
+          });
+          el("next").disabled = running;
+          el("run").disabled = running || tapes[active].includes(0);
+          el("run").textContent = t(running ? "running" : "run");
+          el("pLeft").disabled = el("pRight").disabled = running;
+          choose(el("loose"), !strict);
+          choose(el("exact"), strict);
+          Array.from(el("punches").children).forEach((b, i) => {
+            const d = tapes[active][i],
+              symbol = d > 0 ? "→" : d < 0 ? "←" : "·";
+            b.querySelector(".leftHole").classList.toggle("empty", d !== -1);
+            b.querySelector(".rightHole").classList.toggle("empty", d !== 1);
+            b.querySelector("b").textContent = symbol;
+            b.disabled = running;
+            choose(b, cursor === i && !running);
+            b.classList.toggle("playing", running && beatAt(time) === i);
+            b.setAttribute("aria-label", t("tapeEdit", tapeName(active), i + 1, d ? t(d > 0 ? "right" : "left") : t("blank")));
+          });
+          el("inspection").hidden = !has;
+          if (has) {
+            a.slips.forEach((s, i) => {
+              const id = letter(i),
+                stamp = el("stamp" + id);
+              stamp.textContent = t(s.pass ? "pass" : "fail");
+              stamp.classList.toggle("fail", !s.pass);
+              el("source" + id).textContent = tapeName(s.tape);
+              el("err" + id).textContent = t("error", s.error.toFixed(2));
+              el("proof" + id).setAttribute("aria-label", t("graded", id, t(s.pass ? "pass" : "fail"), s.error.toFixed(2)));
+              drawProof(i, s);
+            });
+            el("report").textContent =
+              (a.count === 2 ? t(a.single >= 0 ? "oneTape" : "twoTapes") : t(a.count ? "one" : "none")) +
+              (job === 0 && !strict && a.count === 2 && a.single >= 0
+                ? " " + t("tryExact", letter(a.slips[0].error > a.slips[1].error ? 0 : 1))
+                : "");
+          }
+          drawTree();
+        }
+        frame();
+        schedule();
+      }
+      function tick(ts) {
+        raf = 0;
+        if (document.hidden) {
+          last = null;
+          return;
+        }
+        const dt = last === null ? 0 : (ts - last) / 1000;
+        last = ts;
+        if (mode === "free" && ["demo", "live"].includes(freeState)) {
+          const next = Math.min(6, time + dt),
+            step = next - time;
+          if (freeState === "demo") pos = Math.min(next, 1.08);
+          else if (drag !== null) {
+            const delta = drag - pos;
+            drive = Math.sign(delta);
+            pos += drive * Math.min(step, Math.abs(delta));
+          } else pos = Math.max(-1.95, Math.min(1.95, pos + drive * step));
+          time = next;
+          freeLine.push([time, mechanismAt(time * SHAFT_SPEED, pos * MM).height]);
+          if (time === 6) {
+            freeState = "done";
+            clearInput();
+            last = null;
+            ui();
+            return;
+          }
+        } else if (mode === "job" && running) {
+          const next = Math.min(T, time + dt);
+          pos += tapeTravel(playword, time, next);
+          time = next;
+          if (time === T) {
+            printed[active] = playword;
+            running = false;
+            playword = null;
+            last = null;
+            ui();
+            return;
+          }
+          if (lastBeat !== beatAt(time)) {
+            lastBeat = beatAt(time);
+            ui();
+            return;
+          }
+        }
+        frame();
+        schedule();
+      }
+      function schedule() {
+        if (!raf && !document.hidden && (running || (mode === "free" && ["demo", "live"].includes(freeState)))) raf = requestAnimationFrame(tick);
+      }
+      function path(g, pts, color, w = 1, dashes = []) {
+        if (!pts.length) return;
+        g.save();
+        g.beginPath();
+        g.moveTo(...pts[0]);
+        for (let i = 1; i < pts.length; i++) g.lineTo(...pts[i]);
+        g.strokeStyle = color;
+        g.lineWidth = w;
+        g.lineJoin = "round";
+        g.lineCap = "round";
+        g.setLineDash(dashes);
+        g.stroke();
+        g.restore();
+      }
+      let paperGrain;
+      function texture(g, W, H) {
+        if (!paperGrain) {
+          const c = document.createElement("canvas");
+          c.width = c.height = 128;
+          const p = c.getContext("2d");
+          let s = 9385;
+          for (let i = 0; i < 1250; i++) {
+            s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+            const x = (s >>> 16) % 128;
+            s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+            const y = (s >>> 16) % 128;
+            p.fillStyle = i % 2 ? "rgba(255,248,224,.085)" : "rgba(10,10,5,.09)";
+            p.fillRect(x, y, 1 + (i % 8 === 0), 1);
+          }
+          paperGrain = g.createPattern(c, "repeat");
+        }
+        g.fillStyle = paperGrain;
+        g.fillRect(0, 0, W, H);
+      }
+      function directionArrow(g, x, y, X, Y, color, width = 1.5) {
+        const a = Math.atan2(Y - y, X - x),
+          k = 6;
+        line(g, x, y, X, Y, color, width);
+        poly(
+          g,
+          [
+            [X, Y],
+            [X - k * Math.cos(a - 0.5), Y - k * Math.sin(a - 0.5)],
+            [X - k * Math.cos(a + 0.5), Y - k * Math.sin(a + 0.5)],
+          ],
+          color
+        );
+      }
+      function driveDisc(g, x, y, r, theta) {
+        dot(g, x + 1, y + 5, r + 2, "#12150f", "#191c16", 2);
+        dot(g, x, y, r, "#686e60", "#adad9e", 1.5);
+        dot(g, x, y, r - 5, "#50574a", "#282c25", 1.6);
+        g.save();
+        g.translate(x, y);
+        g.rotate(-theta);
+        for (let k = 0; k < 3; k++) {
+          g.rotate((Math.PI * 2) / 3);
+          g.beginPath();
+          g.moveTo(r * 0.15, 0);
+          g.arc(0, 0, r * 0.9, -0.19, 0.12);
+          g.closePath();
+          g.fillStyle = "#73796b";
+          g.fill();
+          dot(g, r * 0.78, 0, 3, "#c3c4b1", "#3c4338", 1);
+        }
+        for (const f of [0.27, 0.52, 0.78, 0.94]) dot(g, 0, 0, r * f, null, "#8d9383", 0.8);
+        g.restore();
+        for (let k = 0; k < 60; k++) {
+          const a = (k * Math.PI) / 30 - theta;
+          line(
+            g,
+            x + (r - 3) * Math.cos(a),
+            y + (r - 3) * Math.sin(a),
+            x + (r - (k % 5 ? 5 : 10)) * Math.cos(a),
+            y + (r - (k % 5 ? 5 : 10)) * Math.sin(a),
+            "#cacbbd",
+            1
+          );
+        }
+      }
+      function roller(g, x, y, sz) {
+        g.save();
+        g.translate(x, y);
+        g.rotate(-Math.PI / 4);
+        // The long axis is the rolling direction, tipped outwards from the upward tangent.
+        g.fillStyle = "#cbc9b8";
+        g.fillRect(-sz * 0.23, -sz * 0.56, sz * 0.46, sz * 1.12);
+        g.fillStyle = "#252a24";
+        g.fillRect(-sz * 0.64, -sz * 0.27, sz * 1.28, sz * 0.54);
+        line(g, -sz * 0.54, -sz * 0.18, sz * 0.54, -sz * 0.18, "#e3a085", 2.2);
+        g.restore();
+      }
+      function drawTapeReader(g, W, ax) {
+        const left = W * 0.5,
+          top = 24,
+          width = Math.min(233, W * 0.45),
+          bottom = 112;
+        const small = width < 180,
+          paperX = left + 7,
+          paperW = small ? 68 : 84,
+          headY = 53,
+          pitch = 15.6;
+        const word = running ? playword : printed[active] || tapes[active];
+        const beat = beatAt(time),
+          phase = time - beat;
+        const feeding = running && beat < T - 1 && phase > 0.72;
+        const progress = feeding ? Math.min(1, (phase - 0.72) / 0.28) : 0;
+        const smooth = progress * progress * (3 - 2 * progress);
+        const steps = printed[active] && !running ? T - 1 : beat + smooth;
+        const drive = running ? word[beat] : 0,
+          holes = [paperX + paperW * 0.57, paperX + paperW * 0.82];
+        const panelX = paperX + paperW + 10,
+          selectorX = ax + 2;
+        // The selector stays latched while the feelers lift for the next index.
+        const latchY = top + 38 - drive * 8;
+        path(
+          g,
+          [
+            [panelX, latchY],
+            [selectorX + 23, latchY],
+            [selectorX + 10, 38],
+            [selectorX, 38],
+          ],
+          "#747d6b",
+          3
+        );
+        dot(g, selectorX, 38, 3.5, drive ? "#e39a74" : "#929887", ink, 1);
+        poly(
+          g,
+          [
+            [left, top + 5],
+            [left + 6, top],
+            [left + width - 6, top],
+            [left + width, top + 7],
+            [left + width, bottom],
+            [left, bottom],
+          ],
+          "#383e33",
+          "#9b9f8e",
+          1.3
+        );
+        g.fillStyle = "#1b2019";
+        g.fillRect(paperX - 2, top + 12, paperW + 4, bottom - top - 14);
+        g.save();
+        g.beginPath();
+        g.rect(paperX, top + 12, paperW, bottom - top - 15);
+        g.clip();
+        const firstY = headY - steps * pitch,
+          tapeTop = firstY - pitch * 0.82,
+          tapeBottom = firstY + (T - 0.21) * pitch;
+        g.fillStyle = "#dbd2b5";
+        g.fillRect(paperX, tapeTop, paperW, tapeBottom - tapeTop);
+        for (let row = 0; row < T; row++) {
+          const y = firstY + row * pitch,
+            command = word[row];
+          if (!running && !printed[active] && row === cursor) {
+            g.fillStyle = "#f1e9d2";
+            g.fillRect(paperX, y - pitch / 2, paperW, pitch);
+          }
+          line(g, paperX + 5, y + pitch / 2, paperX + paperW - 4, y + pitch / 2, "#aaa38c", 0.7);
+          dot(g, paperX + 4, y, 1.45, "#52584a");
+          label(g, String(row + 1).padStart(2, "0"), paperX + 8, y + 3.7, 10, ink, "left", true);
+          holes.forEach((x, channel) => {
+            const punched = command === (channel === 0 ? -1 : 1);
+            dot(g, x, y, 3.8, punched ? "#24281f" : null, punched ? "#a0977d" : "#a9a28c", punched ? 1 : 0.75);
+          });
+        }
+        g.restore();
+        // Fixed faceplate and twin sensing fingers; only the pin over a punched hole drops.
+        g.fillStyle = "#444b3d";
+        g.fillRect(paperX - 1, top + 1, paperW + 2, 13);
+        holes.forEach((x, c) => label(g, c ? "R" : "L", x, top + 12, 11, "#eee9d6", "center", true));
+        line(g, paperX - 4, headY, paperX + 4, headY, "#e27b55", 2);
+        poly(
+          g,
+          [
+            [paperX - 1, headY - 3.5],
+            [paperX + 6, headY],
+            [paperX - 1, headY + 3.5],
+          ],
+          "#e97854"
+        );
+        for (let c = 0; c < 2; c++) {
+          const down = running && !feeding && drive === (c ? 1 : -1),
+            x = holes[c];
+          const endY = headY - (down ? 0 : 6);
+          path(
+            g,
+            [
+              [x + 4, headY - 12],
+              [x, endY],
+            ],
+            down ? "#bd3525" : "#8b8a75",
+            2
+          );
+          if (down) dot(g, x, headY, 4.8, null, "#c4412e", 1.8);
+        }
+        const count = String(beat + 1).padStart(2, "0") + " / 04",
+          hasPrint = !!printed[active];
+        label(g, t("readerName"), panelX, top + 16, small ? 12 : 14, "#e7e5d5", "left", true);
+        label(g, tapeName(active), panelX, top + 34, 12, "#bfc4b2", "left", true);
+        label(
+          g,
+          running ? count : hasPrint ? "04 / 04" : String(word.filter(Boolean).length) + " / 4",
+          panelX,
+          top + 54,
+          small ? 15 : 18,
+          "#f0ebd7",
+          "left",
+          true
+        );
+        const legend = running ? (drive > 0 ? "R ↑" : "L ↓") : t(hasPrint ? "readerEnd" : "readerLoad");
+        label(g, legend, panelX, top + 77, small ? 12 : 14, running ? "#ff9b76" : "#cbd0bf", "left", true);
+      }
+
+      function drawMachine() {
+        const cv = el("machine"),
+          rect = cv.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const H = 360,
+          W = (H * rect.width) / rect.height,
+          g = stage("machine", W, H);
+        if (!g) return;
+        const compact = W < 680,
+          mid = H * 0.52,
+          theta = time * SHAFT_SPEED,
+          m = mechanismAt(theta, pos * MM);
+        const word = running ? playword : printed[active],
+          stroke = mode === "free" ? 2 : Math.max(2, ...[1, 2, 3, 4].map((n) => Math.abs(displacement(word || tapes[active], n))));
+        const mm = Math.min((H * 0.36) / (stroke * MM), (W * 0.2) / GUIDE_SPACING);
+        const length = GUIDE_SPACING * mm,
+          R = length * 1.08,
+          ox = Math.max(R + 8, W * 0.195),
+          ax = ox + length;
+        const px = ox + mm * m.radius,
+          py = mid - mm * m.height,
+          ay = mid - mm * pos * MM,
+          penX = W * 0.89;
+        const paperLeft = Math.max(ax + 24, W * 0.465),
+          paperTop = mid - H * 0.19,
+          paperBot = mid + H * 0.28;
+        const yokeStart = ox - 8,
+          yokeEnd = ax + 13,
+          lift = 48,
+          v = mode === "job" ? 4 : 6,
+          pitch = (penX - paperLeft - 8) / v;
+        geometry = { W, H, car: ax, travel: MM * mm, y: ay };
+        g.fillStyle = "#262a23";
+        g.fillRect(0, 0, W, H);
+        poly(
+          g,
+          [
+            [0, H * 0.26],
+            [ox * 0.76, 20],
+            [ax + 24, 20],
+            [ox, H * 0.36],
+            [0, H * 0.56],
+          ],
+          "#343b30"
+        );
+        poly(
+          g,
+          [
+            [0, H],
+            [W * 0.11, H],
+            [ax + 40, mid - 42],
+            [ax + 15, mid - 43],
+          ],
+          "#3a4135"
+        );
+        driveDisc(g, ox, mid, R, theta);
+        // The slanted leading edge and sprocket holes share the leftward paper feed.
+        const sheet = [
+          [paperLeft + 8, paperTop],
+          [W, paperTop],
+          [W, paperBot],
+          [paperLeft - 13, paperBot],
+        ];
+        poly(
+          g,
+          sheet.map(([x, y]) => [x, y + 6]),
+          "#151811"
+        );
+        poly(g, sheet, "#e8e3d2", ink, 2);
+        g.save();
+        g.clip();
+        for (let j = -1; j <= 1; j++)
+          path(
+            g,
+            [
+              [paperLeft - 15, mid + j * 37],
+              [W, mid + j * 37],
+            ],
+            j ? "#cecbb9" : "#a5a692",
+            1,
+            j ? [] : [6, 4]
+          );
+        for (let beat = -2; beat <= v + 18; beat++) {
+          const x = penX + (beat / 2 - time) * pitch;
+          if (x < paperLeft - 15 || x > W) continue;
+          if (beat % 2 === 0) line(g, x, paperTop + 11, x, paperBot - 11, "#ccc8b6", 0.8);
+          line(g, x, paperBot - 12, x, paperBot - (beat % 2 === 0 ? 21 : 16), "#828674", 1);
+        }
+        for (const yy of [paperTop + 5, paperBot - 7]) {
+          for (let x = -(pitch * time) % 17; x < W; x += 17) {
+            g.fillStyle = "#6a6d5f";
+            g.fillRect(x, yy, 4.8, 3.1);
+          }
+        }
+        const points = mode === "free" ? freeLine : word ? samples(word, 0, time) : [[0, 0]];
+        path(
+          g,
+          points.map(([s, val]) => [penX + (s - time) * pitch, mid - mm * val]),
+          red,
+          3.2
+        );
+        g.restore();
+        // Fixed input guide and rack on the far layer.
+        line(g, ax, 35, ax, H - 27, "#111510", 12);
+        line(g, ax, 35, ax, H - 27, "#9ba08f", 5);
+        for (let j = -10; j <= 10; j++) line(g, ax - 6, mid + j * 12, ax - (j % 2 ? 9 : 13), mid + j * 12, "#acae9c", 1);
+        // The radial rail carries the roller and the transverse guide at the same abscissa.
+        line(g, ox - 4, mid, ax + 5, mid, "#20251e", 8);
+        line(g, ox - 4, mid, ax + 5, mid, "#b0b3a1", 2);
+        const halfGuide = mm * MM * 0.48 + 9;
+        line(g, px, mid - halfGuide, px, mid + halfGuide, "#34392d", 6.5);
+        line(g, px, mid - halfGuide, px, mid + halfGuide, "#c8c8b8", 2.2);
+        roller(g, px, mid, compact ? 11 : 15);
+        // A rigid bar of constant length passes through both pins. A slides along its slot.
+        const norm = Math.hypot(1, m.leverSlope),
+          ux = 1 / norm,
+          uy = -m.leverSlope / norm;
+        const barLen = mm * Math.hypot(GUIDE_SPACING, stroke * MM) + 7;
+        const bx = ox + ux * barLen,
+          by = mid + uy * barLen;
+        path(
+          g,
+          [
+            [ox - ux * 7, mid - uy * 7],
+            [bx, by],
+          ],
+          "#151a14",
+          12
+        );
+        path(
+          g,
+          [
+            [ox - ux * 7, mid - uy * 7],
+            [bx, by],
+          ],
+          "#d4d2bd",
+          8
+        );
+        path(
+          g,
+          [
+            [ox, mid],
+            [bx - ux * 4, by - uy * 4],
+          ],
+          "#757c6c",
+          2.3
+        );
+        dot(g, ox, mid, 7, "#373e32", bone, 1.6);
+        // The moving yoke has a horizontal slot at P. Its dog-leg clears the fresh ink.
+        const spine = [
+          [yokeStart, py],
+          [yokeEnd, py],
+          [yokeEnd + 13, py - lift],
+          [penX + 3, py - lift],
+        ];
+        path(g, spine, "#383e33", 8);
+        path(g, spine, "#a5aa98", 4.5);
+        line(g, yokeStart, py - 3, yokeEnd, py - 3, "#c3c5b4", 1);
+        line(g, yokeStart, py, yokeEnd, py, "#545b4c", 1.6);
+        poly(
+          g,
+          [
+            [ax - 9, ay - 8],
+            [ax + 10, ay - 8],
+            [ax + 14, ay - 4],
+            [ax + 14, ay + 7],
+            [ax - 9, ay + 7],
+          ],
+          bone,
+          ink,
+          1.5
+        );
+        rivet(g, ax, ay, 3.7);
+        dot(g, px, py, 4.3, "#d65035", ink, 1.2);
+        dot(g, px, py, 1.25, bone);
+        line(g, penX + 11, paperTop - 5, penX + 11, paperBot + 4, "#6f7666", 4);
+        poly(
+          g,
+          [
+            [penX - 9, py - lift - 4],
+            [penX + 12, py - lift - 4],
+            [penX + 12, py - lift + 6],
+            [penX + 5, py - lift + 8],
+            [penX + 4, py - 10],
+            [penX, py - 3],
+            [penX - 4, py - 10],
+            [penX - 6, py - lift + 7],
+          ],
+          "#af3d29",
+          "#45281e",
+          1.4
+        );
+        poly(
+          g,
+          [
+            [penX - 3, py - 8],
+            [penX + 3, py - 8],
+            [penX, py],
+          ],
+          ink
+        );
+        dot(g, penX, py, 2.6, red);
+        const labelSize = compact ? 13 : 15;
+        path(
+          g,
+          [
+            [ax + 14, ay + 3],
+            [ax + 21, ay + 9],
+            [ax + 27, ay + 9],
+          ],
+          "#bbbfae",
+          1
+        );
+        label(g, compact ? "A" : t("sliderLabel"), ax + 29, ay + 13, labelSize, ax + 30 > paperLeft ? ink : bone, "left", true);
+        label(g, "O", ox - 12, mid + 15, 13, bone, "right", true);
+        label(g, "P", px - 3, py - 10, 12, "#fb9a78", "right", true);
+        if (mode === "job") {
+          drawTapeReader(g, W, ax);
+          if (running) {
+            const sign = playword[beatAt(time)],
+              guideX = ax - 18;
+            directionArrow(g, guideX, ay + sign * 7, guideX, ay - sign * 8, "#fa9876", 2.5);
+          }
+        }
+        directionArrow(g, W * 0.97, paperBot + 23, W * 0.86, paperBot + 23, "#bfbeac");
+        label(g, t("feed"), W * 0.97, paperBot + 43, labelSize, bone, "right", true);
+        // A legend at the foot avoids covering the disk as the carriage tends to the pivot.
+        label(g, t("plate") + "  /  45°", Math.max(10, ox - R), H - 9, labelSize, "#cccebb", "left", true);
+        texture(g, W, H);
+      }
+      function drawTree() {
+        const R = el("cantor").getBoundingClientRect(),
+          W = R.width,
+          H = R.height,
+          g = stage("cantor", W, H);
+        if (!g) return;
+        const j = jobs[job],
+          fork = j[0].findIndex((v, i) => v !== j[1][i]),
+          idx = [0, 0],
+          l = 4,
+          long = W * 0.72 - 8,
+          y0 = 9,
+          dy = (H - 34) / 4;
+        let ints = [[0, 1]];
+        for (let h = 0; h <= 4; h++) {
+          let y = y0 + h * dy;
+          ints.forEach(([a, b], k) => {
+            let xx = l + long * a,
+              len = Math.max(1.3, (b - a) * long);
+            g.fillStyle = "#bdbcae";
+            g.fillRect(xx, y, len, 4);
+            if (idx[0] === k) {
+              g.fillStyle = ink;
+              g.fillRect(xx, y - 2, len, 3);
+            }
+            if (idx[1] === k) {
+              g.fillStyle = red;
+              g.fillRect(xx, y + 2, len, 3);
+            }
+            if (h < 4 && (idx[0] === k || idx[1] === k)) {
+              for (let c = 0; c < 2; c++)
+                if (idx[c] === k) {
+                  const dir = j[c][h],
+                    cx = l + long * (dir < 0 ? a + (b - a) / 6 : b - (b - a) / 6);
+                  path(
+                    g,
+                    [
+                      [xx + len / 2, y + 5],
+                      [cx, y + dy - 2],
+                    ],
+                    c ? "#b8503c" : "#595d50",
+                    1,
+                    c ? [2, 2] : []
+                  );
+                }
+            }
+          });
+          if (h < 4) {
+            ints = ints.flatMap(([a, b]) => [
+              [a, a + (b - a) / 3],
+              [b - (b - a) / 3, b],
+            ]);
+            idx.forEach((k, c) => (idx[c] = 2 * k + (j[c][h] > 0 ? 1 : 0)));
+          }
+        }
+        // Stagger the leaf labels when the sibling intervals are close.
+        const leafX = idx.map((k) => l + (long * (ints[k][0] + ints[k][1])) / 2);
+        for (let c = 0; c < 2; c++) {
+          const xx = leafX[c],
+            offset = Math.abs(leafX[0] - leafX[1]) < 22 ? (leafX[c] < leafX[1 - c] ? -7 : 7) : 0;
+          const cx = Math.max(5, Math.min(l + long - 3, xx + offset)),
+            bottom = y0 + 4 * dy + 5;
+          path(
+            g,
+            [
+              [xx, bottom],
+              [cx, bottom + 5],
+            ],
+            c ? red : ink,
+            1
+          );
+          label(g, letter(c), cx, bottom + 16, 11, c ? red : ink, "center", true);
+        }
+        const left = W * 0.77,
+          right = W - 4,
+          m = (left + right) / 2,
+          hw = (right - left) * 0.28;
+        line(g, left - 7, 5, left - 7, H - 4, "#c8c6b8");
+        label(g, t("zoomTree", fork + 1), m, 16, 12, ink, "center", true);
+        const baseline = H - 26;
+        line(g, m - 13, 29, m + 13, 29, ink, 3);
+        for (let c = 0; c < 2; c++) {
+          const x = m + hw * j[c][fork],
+            col = c ? red : ink;
+          path(
+            g,
+            [
+              [m, 32],
+              [x, baseline - 7],
+            ],
+            col,
+            1.7,
+            c ? [3, 2] : []
+          );
+          if (!c) dot(g, x, baseline, 3.8, ink);
+          else
+            poly(
+              g,
+              [
+                [x, baseline - 5],
+                [x - 4.5, baseline + 3],
+                [x + 4.5, baseline + 3],
+              ],
+              null,
+              red,
+              1.5
+            );
+          label(g, letter(c), x, H - 5, 13, col, "center", true);
+        }
+      }
+      function drawProof(index, s) {
+        const id = "proof" + letter(index),
+          r = el(id).getBoundingClientRect(),
+          W = r.width,
+          H = r.height,
+          g = stage(id, W, H);
+        if (!g) return;
+        const target = jobs[job][index],
+          diff = s.word.findIndex((v, i) => v !== target[i]),
+          X = (a) => 6 + ((W - 14) * a) / T,
+          Y = (v) => H * 0.49 - v * ((H * 0.4) / 38);
+        if (!strict) {
+          const b = samples(target, 0, T, 90);
+          poly(g, [...b.map(([a, v]) => [X(a), Y(v + EPS)]), ...b.reverse().map(([a, v]) => [X(a), Y(v - EPS)])], "#e2dece");
+        }
+        for (let k = 0; k <= T; k++) line(g, X(k), 8, X(k), H - 10, "#dad6c6", 0.8);
+        line(g, 5, Y(0), W - 6, Y(0), "#c1beae", 1);
+        const pts = (w) => samples(w, 0, T, 100).map(([a, v]) => [X(a), Y(v)]);
+        path(g, pts(s.word), red, 2.7);
+        path(g, pts(target), ink, 1.2, [3, 3]);
+        if (diff >= 0) {
+          const a = diff + 0.7,
+            pt = [X(a), Y(pen(s.word, a))],
+            left = X(diff) + 2;
+          line(g, left, H - 9, X(diff + 1) - 1, H - 9, s.pass ? "#737667" : red, 1.5);
+          label(g, t("beat", diff + 1), Math.min(W - 4, Math.max(48, pt[0])), H - 14, 11, s.pass ? ink : red, "right", true);
+          if (!s.pass) dot(g, ...pt, 3.5, red);
+        }
+      }
+      function drawChart() {
+        const r = el("trace").getBoundingClientRect(),
+          W = r.width,
+          H = r.height,
+          g = stage("trace", W, H);
+        if (!g) return;
+        const isJob = mode === "job",
+          z = isJob && zoom,
+          start = z ? 3 : 0,
+          end = isJob ? 4 : 6,
+          w = running ? playword : printed[active],
+          goal = jobs[job][curveCard];
+        const target = isJob ? samples(goal, start, end) : [],
+          actual = isJob ? (w && time >= start ? samples(w, start, time) : []) : freeLine;
+        const vals = [...target, ...actual].map((p) => p[1]);
+        let low = -45,
+          high = 45;
+        if (z) {
+          low = Math.min(...vals) - 5;
+          high = Math.max(...vals) + 5;
+        }
+        const X = (s) => 36 + ((W - 50) * (s - start)) / (end - start),
+          Y = (v) => H - 22 - ((H - 38) * (v - low)) / (high - low);
+        for (let a = start; a <= end; a += z ? 0.25 : 1) {
+          line(g, X(a), 12, X(a), H - 21, "#d0cdbc");
+          label(g, String(a), X(a), H - 4, 11, ink, "center");
+        }
+        for (let v of [low, (low + high) / 2, high]) {
+          line(g, 34, Y(v), W - 14, Y(v), "#c6c3b5");
+          label(g, String(Math.round(v)), 30, Y(v) + 4, 11, ink, "right");
+        }
+        if (isJob) {
+          if (!strict)
+            poly(
+              g,
+              [
+                ...target.map(([s, v]) => [X(s), Y(v + EPS)]),
+                ...target
+                  .slice()
+                  .reverse()
+                  .map(([s, v]) => [X(s), Y(v - EPS)]),
+              ],
+              "#e1d9c3"
+            );
+        }
+        path(
+          g,
+          actual.map(([s, v]) => [X(s), Y(v)]),
+          red,
+          2.8
+        );
+        path(
+          g,
+          target.map(([s, v]) => [X(s), Y(v)]),
+          ink,
+          1.3,
+          [4, 4]
+        );
+      }
+      function handReadout() {
+        const input = Number(el("handQ").value),
+          angle = Number(el("handAngle").value),
+          state = mechanismAt((angle * Math.PI) / 180, input);
+        el("handQVal").textContent = input + " mm";
+        el("handAVal").textContent = angle.toFixed(2) + "°";
+        el("handRead").textContent = "r = " + state.radius.toFixed(1) + " mm　 y = " + state.height.toFixed(1) + " mm";
+        drawArm();
+      }
+      function drawArm() {
+        if (!el("note").open) return;
+        const rect = el("linkage").getBoundingClientRect(),
+          W = rect.width,
+          H = rect.height,
+          g = stage("linkage", W, H);
+        if (!g) return;
+        const q = Number(el("handQ").value),
+          angle = (Number(el("handAngle").value) * Math.PI) / 180,
+          m = mechanismAt(angle, q);
+        const compact = W < 430,
+          base = H * 0.56,
+          cx = W * 0.235,
+          R = Math.min(W * 0.208, H * 0.34),
+          scale = (R * 0.84) / GUIDE_SPACING;
+        const cx2 = W * 0.56,
+          length = Math.min(W * 0.31, H * 0.65),
+          k = length / GUIDE_SPACING,
+          rx = cx + m.radius * scale;
+        driveDisc(g, cx, base, R, angle);
+        line(g, cx, base, cx + GUIDE_SPACING * scale, base, "#252b23", 2.5);
+        // Local surface velocity is upward. The wheel's inward velocity is left;
+        // their difference (from the left arrowhead to the upper one) follows its rim.
+        const arrow = Math.max(0, Math.min(38, R * 0.68) * m.ratio);
+        directionArrow(g, rx, base, rx, base - arrow, "#f5f0de", 1.9);
+        directionArrow(g, rx, base, rx - arrow, base, "#f5f0de", 1.9);
+        if (arrow >= 4) directionArrow(g, rx - arrow, base, rx, base - arrow, "#f09273", 1.9);
+        roller(g, rx, base, compact ? 12 : 16);
+        dot(g, cx, base, 2.3, bone);
+        label(g, "r", 0.5 * (cx + rx), base + 19, 13, bone, "center", true);
+        label(g, "Ω", cx - R * 0.64, base - R * 0.72, 15, ink, "right", true);
+        line(g, W * 0.49, 12, W * 0.49, H - 13, "#c6c2b3", 1);
+        const ax = cx2 + length,
+          ay = base - k * q,
+          px = cx2 + k * m.radius,
+          py = base - k * m.height;
+        path(
+          g,
+          [
+            [cx2 - 7, base],
+            [ax + 12, base],
+          ],
+          "#959988",
+          1,
+          [3, 3]
+        );
+        line(g, ax, base - length * 0.53, ax, base + length * 0.53, "#7e8475", 1.4);
+        line(g, px, base, px, py, "#c14d38", 2);
+        const bright = q >= 0 ? 1 : -1,
+          triFill = q === 0 ? "#f1ede2" : "#dfdbca";
+        poly(
+          g,
+          [
+            [cx2, base],
+            [ax, base],
+            [ax, ay],
+          ],
+          triFill
+        );
+        poly(
+          g,
+          [
+            [cx2, base],
+            [px, base],
+            [px, py],
+          ],
+          "#ddb9a4"
+        );
+        path(
+          g,
+          [
+            [cx2, base],
+            [ax, ay],
+          ],
+          ink,
+          4.5
+        );
+        line(g, px, base, px, py, red, 2);
+        path(
+          g,
+          [
+            [px, py],
+            [ax + 15, py],
+          ],
+          red,
+          1,
+          [3, 3]
+        );
+        dot(g, cx2, base, 3.5, ink);
+        dot(g, ax, ay, 4, bone, ink, 1.6);
+        dot(g, px, py, 3.9, red, ink, 1);
+        label(g, "O", cx2 - 4, base + 17, 12, ink, "right", true);
+        label(g, "A", ax + 7, ay + 3, 12, ink, "left", true);
+        label(g, "P", Math.max(cx2 + 4, px - 4), py - bright * 9, 12, red, "right", true);
+        label(g, "L", cx2 + length * 0.48, base + length * 0.54 + 7, 13, ink, "center");
+        line(g, cx2, base + length * 0.54 - 6, ax, base + length * 0.54 - 6, "#989d8e");
+        label(g, t("diskLabel"), cx, H - 7, compact ? 12 : 14, ink, "center", true);
+        label(g, t("armLabel"), cx2 + length * 0.5, H - 7, compact ? 12 : 14, ink, "center", true);
+      }
+      function frame() {
+        drawMachine();
+        el("mTime").textContent = (mode === "free" ? "" : "T" + (active + 1) + "  /  ") + time.toFixed(1) + " s";
+        if (el("note").open) {
+          const m = mechanismAt(time * SHAFT_SPEED, pos * MM);
+          el("read").textContent =
+            "q = " +
+            (pos * MM).toFixed(1) +
+            " mm　　r = " +
+            m.radius.toFixed(1) +
+            " mm　　z = " +
+            m.ratio.toFixed(3) +
+            "　　y = " +
+            m.height.toFixed(1) +
+            " mm";
+          drawChart();
+        }
+      }
+      for (let i = 0; i < T; i++) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.innerHTML =
+          "<small>0" +
+          (i + 1) +
+          '</small><span class="punch-pair" aria-hidden="true"><i class="hole leftHole"></i><i class="hole rightHole"></i></span><b></b>';
+        b.onclick = () => {
+          cursor = i;
+          ui();
+        };
+        el("punches").append(b);
+      }
+      el("bench").onclick = () => modeTo("free");
+      el("orders").onclick = el("take").onclick = () => modeTo("job");
+      el("rewind").onclick = () => {
+        resetBench();
+        ui();
+      };
+      el("next").onclick = resetOrder;
+      el("lang").onclick = () => {
+        lang = lang === "en" ? "zh" : "en";
+        try {
+          localStorage.setItem("dust-plotter.lang", lang);
+        } catch {}
+        setLang();
+      };
+      el("pLeft").onclick = () => punch(-1);
+      el("pRight").onclick = () => punch(1);
+      el("run").onclick = startRun;
+      [el("t1"), el("t2")].forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            active = i;
+            cursor = Math.max(0, tapes[i].indexOf(0));
+            loaded();
+            ui();
+          })
+      );
+      [el("loose"), el("exact")].forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            strict = !!i;
+            ui();
+          })
+      );
+      el("curveCard").onclick = () => {
+        curveCard = 1 - curveCard;
+        ui();
+      };
+      el("zoom").onclick = () => {
+        zoom = !zoom;
+        ui();
+      };
+      el("note").ontoggle = () => {
+        if (el("note").open) {
+          handReadout();
+          frame();
+        }
+      };
+      el("handAngle").oninput = el("handQ").oninput = handReadout;
+      el("half").onclick = () => {
+        el("handAngle").value = ((Math.log(2) / ROLLER_SLOPE) * 180) / Math.PI;
+        handReadout();
+      };
+      function release() {
+        clearInput();
+        ui();
+      }
+      for (const [id, d] of [
+        ["left", -1],
+        ["right", 1],
+      ]) {
+        const b = el(id);
+        b.onpointerdown = (e) => {
+          if (pointer !== null || e.button !== 0) return;
+          e.preventDefault();
+          startDrive(d);
+          pointer = e.pointerId;
+          b.setPointerCapture(pointer);
+        };
+        b.onpointerup =
+          b.onpointercancel =
+          b.onlostpointercapture =
+            (e) => {
+              if (pointer === e.pointerId) release();
+            };
+        b.onclick = (e) => {
+          if (e.detail === 0 && pointer === null) {
+            startDrive(d);
+            const start = time;
+            const pulse = () => {
+              if (drive !== d || heldKey || pointer !== null) return;
+              if (time - start >= 0.35) release();
+              else requestAnimationFrame(pulse);
+            };
+            requestAnimationFrame(pulse);
+          }
+        };
+      }
+      const keys = { ArrowDown: -1, ArrowUp: 1, ArrowLeft: -1, ArrowRight: 1, KeyA: -1, KeyD: 1 };
+      window.addEventListener("keydown", (e) => {
+        if (e.target instanceof HTMLInputElement || e.altKey || e.ctrlKey || e.metaKey || !(e.code in keys)) return;
+        e.preventDefault();
+        if (e.repeat) return;
+        if (mode === "job") {
+          punch(keys[e.code]);
+          return;
+        }
+        if (pointer === null) {
+          startDrive(keys[e.code]);
+          heldKey = e.code;
+        }
+      });
+      window.addEventListener("keyup", (e) => {
+        if (e.code === heldKey) release();
+      });
+      function localPoint(e) {
+        const r = el("machine").getBoundingClientRect();
+        return [((e.clientX - r.left) * geometry.W) / r.width, ((e.clientY - r.top) * geometry.H) / r.height];
+      }
+      const machine = el("machine");
+      machine.onpointerdown = (e) => {
+        if (!geometry || mode !== "free" || pointer !== null || e.button !== 0) return;
+        const [x, y] = localPoint(e);
+        if (Math.abs(x - geometry.car) > 32 || Math.abs(y - geometry.y) > 32) return;
+        e.preventDefault();
+        startDrive(0);
+        dragOffset = y;
+        const basis = pos;
+        dragOffset += basis * geometry.travel;
+        drag = pos;
+        pointer = e.pointerId;
+        machine.setPointerCapture(pointer);
+      };
+      machine.onpointermove = (e) => {
+        if (drag !== null && pointer === e.pointerId) {
+          e.preventDefault();
+          drag = Math.max(-1.95, Math.min(1.95, (dragOffset - localPoint(e)[1]) / geometry.travel));
+        }
+      };
+      machine.onpointerup =
+        machine.onpointercancel =
+        machine.onlostpointercapture =
+          (e) => {
+            if (pointer === e.pointerId) release();
+          };
+      window.addEventListener("blur", () => {
+        clearInput();
+        last = null;
+        ui();
+      });
+      document.addEventListener("visibilitychange", () => {
+        last = null;
+        if (document.hidden) clearInput();
+        else ui();
+      });
+      window.addEventListener("resize", () => {
+        ui();
+        handReadout();
+      });
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) resetBench(true);
+      setLang();
+    </script>
+  </body>
+</html>

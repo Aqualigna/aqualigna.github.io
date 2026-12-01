@@ -5,3 +5,11 @@ yao2026pidstabilization:
     over the full scalar uncertainty class studied here.
   url: https://arxiv.org/abs/2610.32703
   reference: Zhao, Zhu, and Guo (2026), Theorem 2.3 and Corollary 2.5
+
+yao2026independencetestability:
+  text: >-
+    Subsequent work substantially strengthens this impossibility result by proving
+    it under joint total ergodicity. Its simpler proof explains the obstruction
+    through shared Koopman eigenvalues.
+  url: /publications/#yao2026spectral
+  reference: Yao and Zhou (2026), A Spectral Boundary for Independence Learnability

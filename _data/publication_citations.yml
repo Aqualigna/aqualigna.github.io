@@ -1,9 +1,21 @@
 yao2026phimixingsum:
-  - authors: Vahe Karagulyan, Mikołaj Kasprzak, and Pierre Alquier (2026)
+  - authors:
+      - name: Vahe Karagulyan
+        url: https://v-ahe.github.io/
+      - name: Mikołaj Kasprzak
+        url: https://www.mikolajkasprzak.com/
+      - name: Pierre Alquier
+        url: https://pierrealquier.github.io/
+    year: 2026
     title: Minimax estimation of the pseudo-spectral gap of continuous Markov chains, with applications to empirical concentration bounds
     url: https://arxiv.org/html/2610.20007v2#S1.SS1.p2.1
     note: They discuss the extension from α- and β-mixing to ϕ-mixing, describe these estimation results as “surprising and beautiful,” and note the absence of convergence rates.
-  - authors: Imon Banerjee and Pierre Alquier (2026)
+  - authors:
+      - name: Imon Banerjee
+        url: https://ibanerj750.github.io/
+      - name: Pierre Alquier
+        url: https://pierrealquier.github.io/
+    year: 2026
     title: Self-normalized Bernstein Inequalities for Regenerative Processes and Applications to Learning Without Independence
     url: https://arxiv.org/html/2610.30119v1#S1.SS1.p5.1
     note: They cite this work in their discussion of estimating the unknown mixing coefficients that enter concentration bounds for dependent observations.

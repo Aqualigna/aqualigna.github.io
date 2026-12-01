@@ -1,5 +1,8 @@
 {%- assign game_path = site.data.publication_games[include.paper_key] -%}
 {% if game_path %}
   {% assign game_lang = site.active_lang | default: page.lang | default: site.lang | default: 'en' | downcase | slice: 0, 2 %}
-  <a class="btn btn-sm z-depth-0" href="{{ game_path | relative_url | escape }}"><span aria-hidden="true">🎮</span> {% if game_lang == 'zh' %}开始游戏{% else %}Play Game{% endif %}</a>
+  <a class="btn btn-sm z-depth-0" href="{{ game_path | relative_url | escape }}"
+    ><span aria-hidden="true">🎮</span>
+    {% if game_lang == 'zh' %}开始游戏{% else %}Play Game{% endif -%}
+  </a>
 {% endif %}

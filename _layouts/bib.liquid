@@ -279,8 +279,7 @@
         <ul class="mb-2 pl-3">
           {% for citation in selected_citations %}
             <li class="mb-1">
-              {{ citation.authors | escape }}.
-              <a href="{{ citation.url | escape }}">{{ citation.title | escape }}</a>.
+              {{ citation.authors | escape }}. <a href="{{ citation.url | escape }}">{{ citation.title | escape }}</a>.
               {{ citation.note | escape }}
             </li>
           {% endfor %}

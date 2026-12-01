@@ -272,6 +272,15 @@
       {% endif %}
     {% endif %}
 
+    {% assign publication_remark = site.data.publication_remarks[entry.key] %}
+    {% if publication_remark.text %}
+      <p class="mt-2 mb-2">
+        <strong>Remark.</strong> {{ publication_remark.text | escape }}
+        {% if publication_remark.url and publication_remark.reference %}
+          See <a href="{{ publication_remark.url | escape }}">{{ publication_remark.reference | escape }}</a>.
+        {% endif %}
+      </p>
+    {% endif %}
     {% assign selected_citations = site.data.publication_citations[entry.key] %}
     {% if selected_citations and selected_citations.size > 0 %}
       <div class="publication-citations mt-2">

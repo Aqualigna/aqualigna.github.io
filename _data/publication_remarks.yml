@@ -13,3 +13,11 @@ yao2026independencetestability:
     through shared Koopman eigenvalues.
   url: /publications/#yao2026spectral
   reference: Yao and Zhou (2026), A Spectral Boundary for Independence Learnability
+
+yao2026weaktestability:
+  text: >-
+    The follow-up strengthens this separation by establishing it even for
+    strongly asymmetrically testable Borel hypotheses, with a substantially
+    shorter proof.
+  url: /publications/#yao2026asymmetric
+  reference: Yao (2026), Asymmetric but Not Asymptotic Testability
